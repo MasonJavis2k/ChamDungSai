@@ -122,6 +122,9 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
 .n3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.n3 .card{padding:8px}.n3 .card.ok{border-color:var(--ok)}.n3 .card.bad{border-color:var(--red)}.n3 .card.flag{box-shadow:0 0 0 2px var(--warn)}
 .n3 input{font-weight:800;font-size:19px}.n3 small{font-size:13px;color:var(--mute)}
 .q1{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}.q1>div{display:grid;grid-template-columns:24px repeat(4,1fr);gap:5px;align-items:center;padding:3px;border-radius:8px}.q1 .flag{box-shadow:0 0 0 2px var(--warn)}
+.linkbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.linkbox>div:last-child{flex:1;min-width:230px}#qr{width:220px;background:#fff;border-radius:10px;overflow:hidden}#qr:empty{height:220px}#qr svg{display:block;width:100%;height:auto}
+#guiList{list-style:none;margin:0;padding:0}#guiList li{padding:10px 0;border-bottom:1px solid var(--line)}#guiList .ok b{color:var(--ok)}#guiList .bad{color:var(--red)}#guiState.good{border-color:var(--ok)}
+.q1{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}.q1>div{display:grid;grid-template-columns:24px repeat(4,1fr);gap:5px;align-items:center;padding:3px;border-radius:8px}.q1 .flag{box-shadow:0 0 0 2px var(--warn)}
 .zoom{overflow:auto}.zoom canvas{cursor:zoom-in}.zoom.big canvas{width:230%;max-width:none;cursor:zoom-out}
 @media(max-width:400px){.qs{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -145,6 +148,8 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
   </div>
   <input type="file" id="fCam" accept="image/*" capture="environment">
   <input type="file" id="fPick" accept="image/*" multiple>
+  <button class="btn ghost" id="bLink" style="margin-top:10px">Dùng điện thoại chụp, máy tính này chấm</button>
+  <div id="link"></div>
   <div id="sticky"></div>
   <div id="msg"></div>
   <div id="out">
@@ -198,6 +203,16 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
   </div>
   <div id="bangMsg"></div>
   <table class="stack" id="resTable"></table>
+</section>
+<section id="tab-gui" hidden>
+  <h2>Chụp gửi sang máy tính</h2>
+  <div id="guiState" class="msg" role="status"></div>
+  <div class="shoot"><button class="btn red" id="bGuiCam">Chụp phiếu</button><button class="btn ghost" id="bGuiPick">Chọn ảnh có sẵn</button></div>
+  <input type="file" id="fGuiCam" accept="image/*" capture="environment">
+  <input type="file" id="fGuiPick" accept="image/*" multiple>
+  <p id="guiCount" style="font-weight:700;margin:16px 0 6px"></p>
+  <ul id="guiList"></ul>
+  <p class="note">Giữ trang này và trang trên máy tính cùng mở. Điểm và đáp án chỉ lưu trên máy tính.</p>
 </section>
 </main>
 
@@ -1568,9 +1583,14 @@ async function readFile(file){
   URL.revokeObjectURL(url);
   return {r:best.r,cv:best.cv,W,H};
 }
-async function handleFiles(files,input){
-  if(!files||!files.length)return;
-  const fs=[...files];input.value='';
+let jobs=Promise.resolve(); // ảnh chọn trên máy và ảnh từ điện thoại xếp hàng, chấm lần lượt
+function handleFiles(files,input,remote){
+  const fs=[...(files||[])];if(input)input.value='';
+  const run=()=>gradeFiles(fs,remote),r=jobs.then(run,run);jobs=r.catch(()=>{});return r;
+}
+async function gradeFiles(fs,remote){
+  if(!fs.length)return {fail:[]};
+  const typing=remote&&$('#out').contains(document.activeElement)&&document.activeElement.tagName==='INPUT',keep=[cur,img];let last=null; // đang gõ sửa bài khác thì không nhảy bài
   $('#tab-cham').classList.add('busy');
   let ok=0,noCode=0,lowRes='';const fail=[],more=[0,0,0];
   for(const [n,f] of fs.entries()){
@@ -1585,7 +1605,8 @@ async function handleFiles(files,input){
         r1:r.p1.map(a=>a.choice),f1:r.p1.map(a=>a.flag),r2:r.p2.map(a=>a.choice),f2:r.p2.map(a=>a.flag),r3:r.p3.map(a=>a.text),f3:r.p3.map(a=>a.flag),
         sbdFlag:!r.sbdText||/\?/.test(r.sbdText),madeFlag:/\?/.test(r.madeText),sbdVisible:r.sbdVisible};
       if(stickyCode&&(p.madeFlag||!keys[p.made])){p.made=stickyCode;p.madeFlag=false;p.autoCode=true}
-      grade(p);results.push(p);cur=p;img={id:p.id,r,cv};ok++;if(p.score==null)noCode++;
+      if(remote)p.src=remote;
+      grade(p);results.push(p);last=cur=p;img={id:p.id,r,cv};ok++;if(p.score==null)noCode++;
     }catch(e){fail.push(f.name+': '+e.message)}
   }
   $('#tab-cham').classList.remove('busy');
@@ -1596,7 +1617,9 @@ async function handleFiles(files,input){
   if(fs.length>1&&ok)m+='<div class="msg">Đã đọc '+ok+'/'+fs.length+' ảnh, xem ở Bảng điểm. Dưới đây là bài cuối.</div>';
   if(fs.length>1&&noCode)m+='<div class="msg warn">'+noCode+' bài chưa có điểm vì chưa rõ mã đề hoặc thiếu đáp án. Vào Bảng điểm để xem.</div>';
   $('#msg').innerHTML=m;saveAll();
-  if(ok)renderCur();
+  if(typing&&keep[0])[cur,img]=keep;else if(ok)renderCur();
+  if(!$('#tab-bang').hidden)renderResults();
+  return {fail,last};
 }
 
 // ---------- chấm ----------
@@ -1738,7 +1761,7 @@ function ask(text,yes){$('#dlgText').textContent=text;$('#dlg').hidden=false;$('
 
 // ---------- nhập đáp án từ file ----------
 const libs={};
-function loadLib(name,url){return libs[name]||(libs[name]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;s.onload=()=>res(window[name]);s.onerror=()=>{delete libs[name];rej(new Error('Không tải được thư viện đọc file (cần mạng).'))};document.head.appendChild(s)}))}
+function loadLib(name,url,sri){return libs[name]||(libs[name]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.onload=()=>res(window[name]);s.onerror=()=>{delete libs[name];rej(new Error('Không tải được thư viện đọc file (cần mạng).'))};document.head.appendChild(s)}))}
 $('#bImport').onclick=()=>$('#fKey').click();
 $('#fKey').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1819,8 +1842,127 @@ $('#fKeyCam').onchange=$('#fKeyPick').onchange=async e=>{
   notes.forEach(x=>$('#keyMsg').innerHTML+='<div class="msg warn">'+esc(x)+'</div>');
   if(bad.length)$('#keyMsg').innerHTML+='<div class="msg err">Không thấy bảng đáp án trong: '+bad.map(esc).join(', ')+'. Chụp thẳng, gần, đủ sáng, thấy cả dòng "Mã đề", hoặc điền tay vào bảng.</div>';
 };
+// ---------- nhận ảnh từ điện thoại ----------
+// Ảnh đi thẳng giữa hai máy (WebRTC, có mã hóa). Máy chủ PeerJS chỉ giúp hai máy tìm thấy nhau, không nhận ảnh.
+// Mã ghép nối ngẫu nhiên 128 bit nằm sau dấu # của link nên không gửi cho máy chủ chứa trang.
+const LINK=location.origin+location.pathname+'#gui=',HOST=(location.hash.match(/^#gui=([\w-]{20,64})$/)||[])[1];
+const PEER={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
+const loadPeer=()=>loadLib('Peer','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR');
+const loadQr=()=>loadLib('qrcode','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1');
+let host=null;            // {peer, id, open, phones, seen, bad, got}
+const sess={get:()=>{try{return sessionStorage.getItem('d3.link')}catch(e){return null}},set:v=>{try{v?sessionStorage.setItem('d3.link',v):sessionStorage.removeItem('d3.link')}catch(e){}}};
+function renderLink(){
+  const h=host,box=$('#link');$('#bLink').style.display=h?'none':'';
+  if(!h){box.innerHTML='';return}
+  const n=h.phones.size;
+  if(!$('#qr')){
+    box.innerHTML='<div class="pick linkbox"><div id="qr"></div><div><h3 id="lkHead"></h3><p>Mở Camera của điện thoại, quét mã này rồi bấm vào link hiện ra. Hai máy nên dùng chung Wi-Fi. Giữ trang này mở trong lúc chụp.</p><p id="lkGot"></p><div id="lkBad"></div><button class="btn ghost" id="bUnlink">Ngắt kết nối</button></div></div>';
+    $('#bUnlink').onclick=stopLink;
+  }
+  if(h.qr&&!$('#qr').firstChild)$('#qr').innerHTML=h.qr;
+  $('#lkHead').textContent=h.err||(n?'Đã nối '+n+' điện thoại':h.open?'Đang chờ điện thoại quét mã':'Đang tạo mã…');
+  $('#lkGot').textContent=h.got?'Đã nhận '+h.got+' ảnh.':'';
+  $('#lkBad').innerHTML=h.bad.length?'<div class="msg err">Cần chụp lại: '+h.bad.map(esc).join('<br>')+'</div>':'';
+}
+function stopLink(){const h=host;host=null;sess.set('');if(h&&h.peer)h.peer.destroy();renderLink()}
+async function startLink(id){
+  if(location.protocol==='file:'){$('#link').innerHTML='<div class="msg warn">Trang đang mở từ file trong máy nên điện thoại không vào được. Hãy mở trang bằng link trên mạng rồi bấm lại nút này.</div>';return}
+  const h=host={id:id||'cham3-'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),phones:new Set(),seen:new Map(),bad:[],got:0};
+  renderLink();
+  try{
+    const [P,Q]=await Promise.all([loadPeer(),loadQr()]);if(host!==h)return;
+    const q=Q(0,'M');q.addData(LINK+h.id);q.make();h.qr=q.createSvgTag({cellSize:4,margin:12,scalable:true});sess.set(h.id);
+    openHost(h,P);
+  }catch(e){if(host!==h)return;stopLink();$('#link').innerHTML='<div class="msg err">Không tải được phần ghép nối. Kiểm tra mạng rồi thử lại.</div>'}
+}
+function openHost(h,P){
+  const p=h.peer=new P(h.id,PEER),again=ms=>setTimeout(()=>{if(host!==h||h.peer!==p)return;if(p.destroyed)openHost(h,P);else if(p.disconnected)p.reconnect()},ms);
+  p.on('open',()=>{h.open=true;h.err='';if(host===h)renderLink()});
+  p.on('disconnected',()=>again(3000));
+  p.on('error',e=>{
+    if(host!==h||h.peer!==p)return;
+    // vừa tải lại trang: máy chủ còn giữ mã cũ một lúc, thử lại cho tới khi được
+    if(!h.phones.size&&e.type!=='webrtc')h.err=e.type==='unavailable-id'?'Đang nối lại…':'Mất mạng, đang thử lại…';
+    if(!p.destroyed&&!p.disconnected&&e.type==='unavailable-id')p.destroy();
+    again(3000);renderLink()});
+  p.on('connection',c=>{
+    let last=Date.now();const gone=()=>{clearInterval(t);if(h.phones.delete(c)&&host===h)renderLink()};
+    const t=setInterval(()=>{if(Date.now()-last>60000){gone();c.close()}},10000);
+    c.on('open',()=>{if(host!==h){c.close();return}h.phones.add(c);h.err='';renderLink()});
+    c.on('close',gone);c.on('error',gone);
+    c.on('data',async d=>{
+      last=Date.now();if(host!==h||!d)return;
+      if(!h.phones.has(c)){h.phones.add(c);renderLink()}
+      if(d.t==='ping'){c.send({t:'pong'});return}
+      if(d.t!=='img'||typeof d.id!=='string'||d.id.length>40)return;
+      const size=d.buf&&(d.buf.byteLength||d.buf.size||0);
+      if(!h.seen.has(d.id)){ // điện thoại gửi lại ảnh cũ sau khi rớt mạng thì không chấm hai lần
+        h.seen.set(d.id,!size||size>15e6?Promise.resolve({ok:false,text:'ảnh hỏng, hãy chụp lại'}):receive(h,d.id,new File([d.buf],'Ảnh '+String(d.no|0)+' từ điện thoại',{type:'image/jpeg'})));
+      }
+      const r=await h.seen.get(d.id);if(c.open)c.send({t:'res',id:d.id,ok:r.ok,text:r.text});
+    });
+  });
+}
+async function receive(h,id,file){
+  let p=results.find(x=>x.src===id),r; // đã chấm trước khi trang máy tính được tải lại
+  if(!p){r=await handleFiles([file],null,id);h.got++;p=r.last}
+  if(!p){const t=(r.fail[0]||'không đọc được').replace(/^.*?\): /,'');h.bad.push(file.name+': '+t);if(host===h)renderLink();return {ok:false,text:t}}
+  if(host===h)renderLink();
+  return {ok:true,text:'SBD '+(p.sbd||'?')+', mã '+p.made+', '+(p.score==null?'chưa có điểm':fmt(p.score)+' điểm')+(p.note?' (cần xem lại trên máy tính)':'')};
+}
+$('#bLink').onclick=()=>startLink();
+
+// ----- phía điện thoại -----
+function phoneMode(){
+  document.querySelector('nav').style.display='none';document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='tab-gui');
+  const items=[];let conn=null,peer=null,tries=0,busy=null,heard=0,timer=null,no=0;
+  const say=(t,cls)=>{$('#guiState').className='msg '+(cls||'');$('#guiState').textContent=t};
+  const ST={wait:'đang chờ gửi',send:'đang gửi…',ok:'',bad:'cần chụp lại: '};
+  const draw=()=>{const left=items.filter(i=>i.st==='wait'||i.st==='send').length;$('#guiCount').textContent=items.length?'Đã chụp '+items.length+', '+(left?'còn '+left+' ảnh chưa xong':'đã chấm xong hết'):'';
+    $('#guiList').innerHTML=items.slice().reverse().map(i=>'<li class="'+i.st+'"><b>Ảnh '+i.no+'</b> '+esc(ST[i.st]+(i.text||''))+'</li>').join('')};
+  const later=ms=>{clearTimeout(timer);timer=setTimeout(connect,ms)};
+  function drop(){const c=conn;conn=null;if(busy){busy.st='wait';busy=null}if(c)try{c.close()}catch(e){}draw()}
+  function lost(ms){drop();tries++;
+    say(tries>2?'Chưa nối được với máy tính. Kiểm tra: trang trên máy tính còn mở, hai máy chung Wi-Fi. Nếu Wi-Fi chặn, bật điểm phát sóng của điện thoại cho máy tính dùng. Vẫn đang thử lại…':'Đang nối lại với máy tính…','warn');later(ms)}
+  async function connect(){
+    clearTimeout(timer);if(conn&&conn.open)return;drop();
+    try{
+      const P=await loadPeer();
+      if(!peer||peer.destroyed){
+        const me=peer=new P(PEER);
+        me.on('error',e=>{if(peer!==me)return;if(!(conn&&conn.open)){if(e.type!=='peer-unavailable'){peer=null;me.destroy()}lost(4000)}});
+        await new Promise((res,rej)=>{me.on('open',res);me.on('error',rej);setTimeout(()=>rej(new Error('timeout')),12000)});
+      }else if(peer.disconnected){peer.reconnect();return later(2000)}
+    }catch(e){if(peer&&!peer.open){const x=peer;peer=null;x.destroy()}if(!timer||!(conn&&conn.open))lost(4000);return}
+    const c=conn=peer.connect(HOST,{reliable:true});
+    const wd=setTimeout(()=>{if(conn===c&&!c.open)lost(1000)},12000);
+    c.on('open',()=>{clearTimeout(wd);if(conn!==c){c.close();return}tries=0;heard=Date.now();say('Đã nối với máy tính. Chụp từng phiếu, máy tính sẽ chấm ngay.','good');pump()});
+    c.on('close',()=>{clearTimeout(wd);if(conn===c)lost(1000)});
+    c.on('data',d=>{
+      heard=Date.now();if(conn!==c||!d||d.t!=='res')return;
+      const i=items.find(x=>x.id===d.id);if(i){i.st=d.ok?'ok':'bad';i.text=String(d.text||'');i.buf=null}
+      if(busy===i)busy=null;draw();pump()});
+  }
+  function pump(){
+    if(busy||!conn||!conn.open)return;const i=items.find(x=>x.st==='wait'&&x.buf);if(!i)return;
+    busy=i;i.st='send';i.at=Date.now();draw();conn.send({t:'img',id:i.id,no:i.no,buf:i.buf});
+  }
+  const beat=()=>{if(!conn||!conn.open)return;const quiet=Date.now()-Math.max(heard,busy?busy.at:0);if(quiet>(busy?45000:16000)){lost(500);return}conn.send({t:'ping'})};
+  setInterval(beat,5000);
+  // mở camera làm trang bị tạm dừng: quay lại thì hỏi thăm máy tính ngay, không trả lời thì nối lại
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!conn||!conn.open){connect();return}const t=Date.now(),c=conn;c.send({t:'ping'});setTimeout(()=>{if(conn===c&&heard<t&&!busy)lost(200)},4000)});
+  const take=async e=>{const fs=[...e.target.files];e.target.value='';
+    for(const f of fs){const i={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),no:++no,st:'wait'};items.push(i);draw();
+      try{const {img:im,url}=await loadImage(f),cv=scaled(im,2400);URL.revokeObjectURL(url);i.buf=await (await new Promise(r=>cv.toBlob(r,'image/jpeg',.88))).arrayBuffer()}catch(err){i.st='bad';i.text='không mở được ảnh'}
+      draw();pump()}};
+  $('#fGuiCam').onchange=take;$('#fGuiPick').onchange=take;$('#bGuiCam').onclick=()=>$('#fGuiCam').click();$('#bGuiPick').onclick=()=>$('#fGuiPick').click();
+  addEventListener('beforeunload',e=>{if(items.some(i=>i.st==='wait'||i.st==='send'))e.preventDefault()});
+  say('Đang nối với máy tính…');connect();
+}
+addEventListener('hashchange',()=>{if(/^#gui=/.test(location.hash)||HOST)location.reload()});
 fillCfg();renderKeyCards();results.forEach(grade);renderResults();
 if(!Object.keys(keys).length)$('#msg').innerHTML='<div class="msg warn">Chưa có đáp án. Vào thẻ <b>Đáp án</b> để nhập trước khi chấm (vẫn chụp thử được).</div>';
+if(HOST)phoneMode();else if(sess.get()&&location.protocol!=='file:')startLink(sess.get());
 }
 </script>
 </body>
