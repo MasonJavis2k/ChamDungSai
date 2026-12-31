@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chấm Đúng / Sai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet teacher's tool, fast to use with one thumb.
+   IDEA: the answer sheet itself: white paper, black alignment squares, pencil-grey bubbles, red-pen score.
+   PICTURE: the photographed sheet with its bubbles circled green/red, beside a big red score.
+   COLOUR and TYPE: paper white, ink black, pencil grey, red pen #d0202a as the one accent; Be Vietnam Pro.
+   LAYOUT: one column on phones, result + photo side by side on wide screens; tabs at the top. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--paper:light-dark(#f4f4f2,#1e1e1e);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#a5a5a5);--line:light-dark(#d9d9d6,#333);--red:light-dark(#d0202a,#ff5a5f);--ok:light-dark(#11804a,#4fd08a);--warn:light-dark(#b26b00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;margin-right:auto}
+.logo i{width:14px;height:14px;background:var(--ink);display:inline-block}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:inherit;font-size:15px;border:0;background:none;color:var(--mute);padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg);font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+section[hidden]{display:none}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p.note{color:var(--mute);margin:0 0 16px;font-size:15px}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 18px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,nav button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.shoot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:18px}
+.shoot .btn{font-size:18px;min-height:64px}
+input[type=file]{display:none}
+.msg{padding:12px 14px;border-radius:10px;background:var(--paper);margin-bottom:14px;border-left:4px solid var(--ink)}
+.msg.err{border-color:var(--red)}.msg.warn{border-color:var(--warn)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score b{font-size:clamp(56px,14vw,88px);line-height:1;color:var(--red);font-weight:800}
+.score span{color:var(--mute)}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:170px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.counts{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
+.counts em{font-style:normal;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.q{border:1.5px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;background:var(--bg);color:var(--ink);font:inherit;min-height:48px;line-height:1.15}
+.q small{display:block;font-size:12px;color:var(--mute)}
+.q b{font-size:17px}
+.q.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.q.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.q.flag{box-shadow:0 0 0 3px var(--warn)}
+.q .k{font-size:12px;color:var(--ok);font-weight:700}
+.photo{background:var(--paper);border-radius:12px;overflow:hidden}
+.photo canvas{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:8px 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:30px 20px;text-align:center;color:var(--mute)}
+.empty .sheet{width:120px;height:160px;margin:0 auto 14px;border:1.5px solid var(--line);position:relative;background:var(--bg)}
+.empty .sheet i{position:absolute;width:12px;height:12px;background:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.row>div{flex:1 1 140px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.key{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;min-width:44px;min-height:40px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg>div{background:var(--bg);border-radius:14px;padding:20px;max-width:380px;width:100%}
+.busy{opacity:.55;pointer-events:none}
+.pick{border:2px solid var(--warn);border-radius:12px;padding:14px;margin-bottom:16px;background:color-mix(in srgb,var(--warn) 8%,var(--bg))}
+.pick h3{margin:0 0 4px;font-size:18px}
+.pick p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{font:inherit;font-weight:700;font-size:18px;min-width:72px;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip.sug{background:var(--ink);color:var(--bg)}
+.pick .row{margin:0}
+td select{min-height:40px;padding:6px 8px;font-size:15px}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.shoot{grid-template-columns:minmax(0,1fr)}}
+.sub{margin:26px 0 10px;font-size:18px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);margin:0}.chk input{width:22px;min-height:22px;flex:none}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.ch{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.yr{display:grid;grid-template-columns:22px 1fr 1fr;gap:6px;align-items:center;padding:3px;border-radius:8px}
+.yr.flag{box-shadow:0 0 0 2px var(--warn)}
+.tf{font:inherit;font-size:15px;min-height:44px;padding:0 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mute);cursor:pointer}
+.tf.sel{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.tf.ok{background:var(--ok);border-color:var(--ok);color:var(--bg);font-weight:700}
+.tf.bad{background:var(--red);border-color:var(--red);color:var(--bg);font-weight:700}
+.tf.key{border:2px dashed #1f6feb;color:var(--ink)}
+.tf:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lnk{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:40px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin:14px 0}
+.kt{border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.kt.miss{border-color:var(--warn)}
+.kt header{padding:0;border:0;flex-wrap:nowrap;gap:8px;margin-bottom:8px;font-size:17px;font-weight:800}
+.kt header input{width:92px;font-weight:800}
+.kt header small{font-weight:400;color:var(--warn);margin-left:auto}
+.kt header .x{margin-left:auto}.kt header small+.x{margin-left:0}
+.kt table{table-layout:fixed}.kt th,.kt td{border:1px solid var(--line);padding:3px;text-align:center;vertical-align:middle}
+.kt th:first-child,.kt td:first-child{width:62px;font-size:14px;white-space:nowrap}
+.kc{font:inherit;font-weight:800;font-size:19px;width:100%;min-height:46px;border:0;border-radius:6px;background:none;color:var(--mute);cursor:pointer}
+.kc.d{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.kc.s{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.kc:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
+.add{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.add div{width:130px}
+@media(max-width:400px){.qs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>Chấm Đúng / Sai</div>
+  <nav>
+    <button data-tab="cham" class="on">Chấm bài</button>
+    <button data-tab="dapan">Đáp án</button>
+    <button data-tab="bang">Bảng điểm <span id="nRes"></span></button>
+    <button id="bWipe">Xóa dữ liệu</button>
+  </nav>
+</header>
+<main>
+<section id="tab-cham">
+  <div class="shoot">
+    <button class="btn red" id="bCam">Chụp phiếu</button>
+    <button class="btn ghost" id="bPick">Chọn ảnh có sẵn</button>
+  </div>
+  <input type="file" id="fCam" accept="image/*" capture="environment">
+  <input type="file" id="fPick" accept="image/*" multiple>
+  <div id="sticky"></div>
+  <div id="msg"></div>
+  <div id="out">
+    <div class="empty">
+      <div class="sheet"><i style="left:6px;top:6px"></i><i style="right:6px;top:6px"></i><i style="left:6px;bottom:6px"></i><i style="right:6px;bottom:6px"></i></div>
+      Chụp thẳng từ trên xuống, phiếu phẳng, đủ sáng. Nên chụp <b>cả trang</b> để máy đọc luôn Số báo danh và Mã đề.<br>Nếu chỉ chụp phần dưới, cần thấy đủ <b>Phần II cùng hai hàng ô vuông đen phía trên và phía dưới nó</b>, rồi chọn mã đề bằng tay.
+    </div>
+  </div>
+</section>
+
+<section id="tab-dapan" hidden>
+  <h2>Đáp án Đúng / Sai theo mã đề</h2>
+  <p class="note">Nhập từ file hoặc ảnh có bảng "Câu, Ý A, Ý B, Ý C, Ý D" dưới mỗi mã đề, hoặc chạm vào bảng để điền tay. File có lẫn Phần I, Phần III cũng được, máy chỉ lấy Đ / S.</p>
+  <div class="add"><div><label for="numQ">Số câu Đúng/Sai</label><select id="numQ"></select></div></div>
+  <div id="numMsg" style="margin-top:10px"></div>
+  <div class="bar"><button class="btn red" id="bImport">Nhập từ file</button><button class="btn ghost" id="bKeyCam">Chụp đáp án</button><button class="btn ghost" id="bKeyPick">Chọn ảnh đáp án</button></div>
+  <input type="file" id="fKey" accept=".docx,.xlsx,.xls,.csv,.txt">
+  <input type="file" id="fKeyCam" accept="image/*" capture="environment">
+  <input type="file" id="fKeyPick" accept="image/*" multiple>
+  <div id="keyMsg"></div>
+  <div id="pending"></div>
+  <h3 class="sub">Bảng đáp án đang dùng</h3>
+  <p class="note">Chạm vào ô để đổi Đ → S → trống. Trên máy tính: bấm phím <b>D</b> hoặc <b>S</b>, con trỏ tự sang ô kế tiếp. Tự lưu ngay khi sửa.</p>
+  <div class="keys" id="keyCards"></div>
+  <div class="add"><div><label for="newCode">Mã đề mới</label><input id="newCode" inputmode="numeric" placeholder="VD: 115"></div><button class="btn ghost" id="bAdd">Thêm mã đề</button></div>
+  <div id="addMsg" style="margin-top:10px"></div>
+  <details><summary>Gõ nhanh dạng chữ</summary>
+    <p class="note">Mỗi dòng một mã đề: mã đề, 4 ý Câu 1, 4 ý Câu 2, rồi các câu tiếp theo. Đ hoặc D là Đúng, S là Sai, ? là chưa có.</p>
+    <label for="keys">Đáp án</label>
+    <textarea id="keys" spellcheck="false" autocapitalize="characters" placeholder="111 SSĐS ĐSĐS&#10;112 ĐĐSĐ SSĐĐ"></textarea>
+    <div class="bar"><button class="btn" id="bSaveKeys">Lưu đáp án</button></div>
+    <div id="textMsg"></div>
+  </details>  <h3 class="sub">Thang điểm mỗi câu</h3>
+  <div class="row">
+    <div><label for="sc1">Đúng 1 ý</label><input id="sc1" inputmode="decimal"></div>
+    <div><label for="sc2">Đúng 2 ý</label><input id="sc2" inputmode="decimal"></div>
+    <div><label for="sc3">Đúng 3 ý</label><input id="sc3" inputmode="decimal"></div>
+    <div><label for="sc4">Đúng 4 ý</label><input id="sc4" inputmode="decimal"></div>
+  </div>
+  <div class="bar"><button class="btn" id="bSaveScale">Lưu thang điểm</button></div>
+  <div id="scaleMsg"></div>
+</section>
+
+<section id="tab-bang" hidden>
+  <h2>Bảng điểm Đúng / Sai</h2>
+  <p class="note">Lưu trên trình duyệt của máy này. Bấm "Sao chép" rồi dán vào Excel để lưu lâu dài.</p>
+  <div class="bar">
+    <button class="btn" id="bCopy">Sao chép cho Excel</button>
+    <button class="btn ghost" id="bCsv">Tải file CSV</button>
+    <button class="btn ghost" id="bClear">Xóa bảng điểm</button>
+  </div>
+  <div id="bangMsg"></div>
+  <table class="stack" id="resTable"></table>
+</section>
+</main>
+
+<div class="dlg" id="dlg" hidden><div><p id="dlgText"></p><div class="bar"><button class="btn red" id="dlgYes">Xóa</button><button class="btn ghost" id="dlgNo">Hủy</button></div></div></div>
+
+<script>
+// Nhận diện phiếu "PHIẾU TRẢ LỜI TRẮC NGHIỆM" QM 2025 - A4, riêng Phần II (Đúng/Sai). Phần xử lý ảnh dùng chung với bản chấm ABCD.
+(function (root) {
+  'use strict';
+
+  // ---------- Layout in canonical frame (corner marker centres: TL(0,0) TR(1000,0) BR(1000,1400) BL(0,1400)) ----------
+  // Đo từ 4 phiếu thật "QM 2025 - A4" loại 12 câu ABCD + 2 câu Đúng/Sai + 4 câu trả lời ngắn.
+  var CW = 1000, CH = 1400;
+  var LAYOUT = {
+    sbd: [[730, 86], [899, 86], [901, 408], [729, 411]],
+    p2: [[0, 770], [252, 770], [502, 769], [0, 980], [167, 979], [252, 978], [335, 977], [500, 976], [667, 975]],
+    other: [[0, 438], [253, 438], [502, 438], [1004, 433], [168, 1396], [334, 1394], [497, 1392], [662, 1391]]
+  };
+  // Phần II, đơn vị theo khung 4 ô vuông quanh bảng: Câu 1 Đúng, Câu 1 Sai, Câu 2 Đúng, Câu 2 Sai
+  var P2_U = [0.228, 0.4385, 0.652, 0.862], P2_V0 = 0.470, P2_DV = 0.117, P2_RU = 0.030, P2_RV = 0.036;
+  var DIGIT_K = 0.9; // ô số nhỏ, hay bị tô nhạt ở giữa: lấy mẫu gần hết vòng tròn (viền in giống nhau ở mọi ô nên không ảnh hưởng)
+  var SB_U0 = 0.165, SB_DU = 0.1185, MD_U0 = 1.165, SB_V0 = 0.100, SB_DV = 0.0877;
+  var SB_RU = 0.036, SB_RV = 0.022;
+
+  // ---------- small linear algebra ----------
+  function solve(A, b) { // Gaussian elimination, A n x n (array of arrays), returns x or null
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); });
+    for (var c = 0; c < n; c++) {
+      var p = c;
+      for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-12) return null;
+      var t = M[c]; M[c] = M[p]; M[p] = t;
+      for (r = 0; r < n; r++) if (r !== c) {
+        var f = M[r][c] / M[c][c];
+        for (var k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+      }
+    }
+    return M.map(function (r, i) { return r[n] / r[i]; });
+  }
+  function homography(src, dst) { // maps src -> dst, 4 points
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    var h = solve(A, b);
+    if (!h) return null;
+    h.push(1);
+    return function (p) {
+      var w = h[6] * p[0] + h[7] * p[1] + 1;
+      return [(h[0] * p[0] + h[1] * p[1] + h[2]) / w, (h[3] * p[0] + h[4] * p[1] + h[5]) / w];
+    };
+  }
+
+  // ---------- image helpers ----------
+  function adaptiveBinary(gray, w, h, win, C) {
+    var W1 = w + 1, I = new Float64Array(W1 * (h + 1));
+    for (var y = 0; y < h; y++) {
+      var s = 0;
+      for (var x = 0; x < w; x++) { s += gray[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + s; }
+    }
+    var r = win >> 1, out = new Uint8Array(w * h);
+    for (y = 0; y < h; y++) {
+      var y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (x = 0; x < w; x++) {
+        var x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        var sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+        var mean = sum / ((x1 - x0) * (y1 - y0));
+        out[y * w + x] = gray[y * w + x] < mean - C ? 1 : 0;
+      }
+    }
+    return out;
+  }
+  function components(bin, w, h) {
+    var lab = new Int32Array(w * h), stack = new Int32Array(w * h), comps = [], id = 0;
+    for (var i = 0; i < w * h; i++) {
+      if (!bin[i] || lab[i]) continue;
+      id++;
+      var sp = 0; stack[sp++] = i; lab[i] = id;
+      var minx = w, miny = h, maxx = 0, maxy = 0, area = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+      while (sp) {
+        var p = stack[--sp], x = p % w, y = (p - x) / w;
+        area++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+        if (x > 0 && bin[p - 1] && !lab[p - 1]) { lab[p - 1] = id; stack[sp++] = p - 1; }
+        if (x < w - 1 && bin[p + 1] && !lab[p + 1]) { lab[p + 1] = id; stack[sp++] = p + 1; }
+        if (y > 0 && bin[p - w] && !lab[p - w]) { lab[p - w] = id; stack[sp++] = p - w; }
+        if (y < h - 1 && bin[p + w] && !lab[p + w]) { lab[p + w] = id; stack[sp++] = p + w; }
+      }
+      var bw = maxx - minx + 1, bh = maxy - miny + 1;
+      if (area >= 12) {
+        var mx = sx / area, my = sy / area;
+        var m20 = sxx / area - mx * mx, m02 = syy / area - my * my, m11 = sxy / area - mx * my;
+        var tr = m20 + m02, dt = Math.sqrt(Math.max(0, (m20 - m02) * (m20 - m02) / 4 + m11 * m11));
+        var l1 = tr / 2 + dt, l2 = Math.max(1e-6, tr / 2 - dt);
+        comps.push({ x: minx, y: miny, w: bw, h: bh, area: area, cx: mx, cy: my, fill: area / (bw * bh),
+          compact: (tr + 1 / 6) / area, elong: Math.sqrt(l1 / l2) });
+      }
+    }
+    return comps;
+  }
+  function squareLike(c) {
+    // rotation-invariant: solid square/disk has (mu20+mu02)/area ~ 0.16; hollow or ragged shapes are larger
+    return c.w >= 5 && c.h >= 5 && c.elong < 1.8 && c.compact < 0.2 && c.fill > 0.5;
+  }
+  function sampler(gray, w, h) {
+    return function (x, y) {
+      if (x < 0) x = 0; if (y < 0) y = 0; if (x > w - 1.001) x = w - 1.001; if (y > h - 1.001) y = h - 1.001;
+      var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0;
+      return (gray[i] * (1 - fx) + gray[i + 1] * fx) * (1 - fy) + (gray[i + w] * (1 - fx) + gray[i + w + 1] * fx) * fy;
+    };
+  }
+  // even out lighting (shadows, vignetting) by dividing by a heavily blurred copy
+  function boxBlur(src, w, h, r) {
+    var tmp = new Float32Array(w * h), out = new Float32Array(w * h), x, y, s, n, o;
+    for (y = 0; y < h; y++) {
+      o = y * w; s = 0; n = 0;
+      for (x = 0; x < Math.min(w, r + 1); x++) { s += src[o + x]; n++; }
+      for (x = 0; x < w; x++) {
+        tmp[o + x] = s / n;
+        if (x + r + 1 < w) { s += src[o + x + r + 1]; n++; }
+        if (x - r >= 0) { s -= src[o + x - r]; n--; }
+      }
+    }
+    for (x = 0; x < w; x++) {
+      s = 0; n = 0;
+      for (y = 0; y < Math.min(h, r + 1); y++) { s += tmp[y * w + x]; n++; }
+      for (y = 0; y < h; y++) {
+        out[y * w + x] = s / n;
+        if (y + r + 1 < h) { s += tmp[(y + r + 1) * w + x]; n++; }
+        if (y - r >= 0) { s -= tmp[(y - r) * w + x]; n--; }
+      }
+    }
+    return out;
+  }
+  function flatten(gray, w, h) {
+    var r = Math.max(10, Math.round(Math.max(w, h) / 35));
+    // max-ish background: blur after lifting dark marks, so ink does not darken its own reference
+    var f = new Float32Array(w * h);
+    for (var i = 0; i < f.length; i++) f[i] = gray[i];
+    var bg = boxBlur(boxBlur(f, w, h, r), w, h, r);
+    var out = new Uint8ClampedArray(w * h);
+    for (i = 0; i < f.length; i++) out[i] = Math.min(255, 200 * f[i] / Math.max(bg[i], 1));
+    return out;
+  }
+  function percentile(arr, p) {
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    return a[Math.min(a.length - 1, Math.max(0, Math.round(p * (a.length - 1))))];
+  }
+
+  // ---------- corner detection ----------
+  function orderQuad(pts) { // clockwise order starting anywhere
+    var cx = 0, cy = 0;
+    pts.forEach(function (p) { cx += p.cx; cy += p.cy; }); cx /= 4; cy /= 4;
+    return pts.slice().sort(function (a, b) { return Math.atan2(a.cy - cy, a.cx - cx) - Math.atan2(b.cy - cy, b.cx - cx); });
+  }
+  function quadArea(q) {
+    var s = 0;
+    for (var i = 0; i < 4; i++) { var a = q[i], b = q[(i + 1) % 4]; s += a.cx * b.cy - b.cx * a.cy; }
+    return s / 2;
+  }
+  function isConvex(q) {
+    var sign = 0;
+    for (var i = 0; i < 4; i++) {
+      var a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4];
+      var cr = (b.cx - a.cx) * (c.cy - b.cy) - (b.cy - a.cy) * (c.cx - b.cx);
+      if (cr === 0) return false;
+      if (!sign) sign = cr > 0 ? 1 : -1; else if ((cr > 0 ? 1 : -1) !== sign) return false;
+    }
+    return true;
+  }
+  function cornerCombos(cands, w, h) {
+    var K = Math.min(cands.length, 14), top = cands.slice(0, K), res = [];
+    for (var a = 0; a < K; a++) for (var b = a + 1; b < K; b++) for (var c = b + 1; c < K; c++) for (var d = c + 1; d < K; d++) {
+      var set = [top[a], top[b], top[c], top[d]];
+      var areas = set.map(function (s) { return s.area; });
+      if (Math.max.apply(null, areas) / Math.min.apply(null, areas) > 3.5) continue;
+      var q = orderQuad(set);
+      if (!isConvex(q)) continue;
+      var A = Math.abs(quadArea(q));
+      if (A < 0.12 * w * h) continue;
+      // opposite sides should be comparable
+      var L = function (i) { var p = q[i], r = q[(i + 1) % 4]; return Math.hypot(p.cx - r.cx, p.cy - r.cy); };
+      if (Math.min(L(0), L(2)) / Math.max(L(0), L(2)) < 0.5 || Math.min(L(1), L(3)) / Math.max(L(1), L(3)) < 0.5) continue;
+      // marker size relative to quad
+      var meanSide = Math.sqrt(areas.reduce(function (s, x) { return s + x; }, 0) / 4);
+      var ratio = meanSide / Math.sqrt(A);
+      if (ratio < 0.008 || ratio > 0.06) continue;
+      res.push({ q: q, area: A });
+    }
+    res.sort(function (x, y) { return y.area - x.area; });
+    return res.slice(0, 6);
+  }
+
+  // ---------- main (phiếu 12 câu ABCD + 2 câu Đúng/Sai + 4 câu trả lời ngắn) ----------
+  function uniq(list) { return list.filter(Boolean).length; }
+  // least-squares homography from >= 4 matched points
+  function fitH(src, dst) {
+    var n = 8, A = [], b = [], i, j, k;
+    for (i = 0; i < n; i++) { A.push(new Array(n).fill(0)); b.push(0); }
+    // normalise to keep the system well conditioned
+    var N = 1000;
+    src.forEach(function (p, t) {
+      var x = p[0] / N, y = p[1] / N, u = dst[t][0] / N, v = dst[t][1] / N;
+      [[[x, y, 1, 0, 0, 0, -u * x, -u * y], u], [[0, 0, 0, x, y, 1, -v * x, -v * y], v]].forEach(function (e) {
+        for (j = 0; j < n; j++) { b[j] += e[0][j] * e[1]; for (k = 0; k < n; k++) A[j][k] += e[0][j] * e[0][k]; }
+      });
+    });
+    var h = solve(A, b);
+    if (!h) return null;
+    return function (p) {
+      var x = p[0] / N, y = p[1] / N, w = h[6] * x + h[7] * y + 1;
+      return [N * (h[0] * x + h[1] * y + h[2]) / w, N * (h[3] * x + h[4] * y + h[5]) / w];
+    };
+  }
+
+  function analyze(gray, w, h, nq) { // nq: số câu Đúng/Sai cần đọc (1-8)
+    nq = nq || 2;
+    var win = Math.max(15, Math.round(Math.max(w, h) / 22)) | 1;
+    var bin = adaptiveBinary(gray, w, h, win, 12);
+    var squares = components(bin, w, h).filter(squareLike);
+    var big = squares.filter(function (c) { return c.compact < 0.185; }).sort(function (a, b) { return b.area - a.area; });
+    var canon = [[0, 0], [CW, 0], [CW, CH], [0, CH]];
+    var all = LAYOUT.sbd.concat(LAYOUT.p2, LAYOUT.other), nS = 4, nP = LAYOUT.p2.length;
+    var frames = [];
+    cornerCombos(big, w, h).forEach(function (combo) {
+      for (var rot = 0; rot < 4; rot++) {
+        var dst = [];
+        for (var i = 0; i < 4; i++) { var p = combo.q[(i + rot) % 4]; dst.push([p.cx, p.cy]); }
+        frames.push({ src: canon, dst: dst });
+      }
+    });
+    p2Frames(squares, w, h).forEach(function (f) { frames.push(f); });
+    var FAIL = 'Chụp thẳng, rõ nét, thấy đủ các ô vuông đen phía trên và phía dưới khung PHẦN II.';
+    if (!frames.length) return { ok: false, error: 'Không tìm thấy các ô vuông đen định vị. ' + FAIL };
+    var best = null;
+    frames.forEach(function (fr) {
+      var H0 = homography(fr.src, fr.dst);
+      if (!H0) return;
+      var found = all.map(function (m) { return findMarker(squares, H0, m); });
+      var local = uniq(found.slice(nS, nS + nP));
+      var err = found.reduce(function (s, f) { return s + (f ? f.d : 0); }, 0);
+      var score = uniq(found) * 1000 + local * 500 - err;
+      if (!best || score > best.score) best = { score: score, n: uniq(found), local: local, H0: H0, found: found, corners: fr.dst };
+    });
+    if (!best || best.local < 7) return { ok: false, error: 'Không nhận ra khung Phần II (chỉ thấy ' + (best ? best.local : 0) + '/9 ô vuông đen quanh Phần II). ' + FAIL };
+    var H0 = best.H0, found = best.found;
+
+    // Phần II: use the four squares right around the table; a hidden one is predicted from its neighbours
+    var ps = [], pd = [];
+    LAYOUT.p2.forEach(function (m, i) { var f = found[nS + i]; if (f) { ps.push(m); pd.push([f.cx, f.cy]); } });
+    var H2 = fitH(ps, pd) || H0;
+    // mỗi bảng gồm 2 câu, nằm giữa hai ô vuông cách nhau khoảng 250; bảng thứ nhất đo từ phiếu thật,
+    // các bảng sau lặp lại cùng khuôn (như các cột của Phần I) và phải qua bước kiểm tra viền ô bên dưới
+    var HX = [0, 252, 502, 752, 1002];
+    var fs = [], fd = [];
+    all.forEach(function (m, i) { var f = found[i]; if (f && i >= nS) { fs.push(m); fd.push([f.cx, f.cy]); } });
+    var HA = fitH(fs, fd) || H2;
+    function corner(k, low) {
+      var known = low ? [3, 5, 7][k] : [0, 1, 2][k], f = known !== undefined ? found[nS + known] : null;
+      if (f) return [f.cx, f.cy];
+      var m = [HX[k], low ? 978 : 770], g = k <= 2 ? H2(m) : HA(m);
+      f = k > 2 ? findMarker(squares, HA, m) : null;
+      return f ? [f.cx, f.cy] : g;
+    }
+    function blockMap(b) { return homography([[0, 0], [1, 0], [1, 1], [0, 1]], [corner(b, false), corner(b + 1, false), corner(b + 1, true), corner(b, true)]); }
+    if (!blockMap(0)) return { ok: false, error: 'Không dựng được khung Phần II. ' + FAIL };
+    var S = sampler(flatten(gray, w, h), w, h);
+    function measure(map, u, v, ru, rv, k) {
+      var sum = 0, n = 0; k = k || 0.62; // k: phần bán kính được lấy mẫu
+      for (var i = -3; i <= 3; i++) for (var j = -3; j <= 3; j++) {
+        var a = i / 3, b = j / 3;
+        if (a * a + b * b > 1.05) continue;
+        var q = map([u + a * ru * k, v + b * rv * k]);
+        sum += S(q[0], q[1]); n++;
+      }
+      return sum / n;
+    }
+    function readCells(cells, map, ru, rv, k) {
+      cells.forEach(function (x) { x.m = measure(map, x.u, x.v, ru, rv, k); });
+      var E = percentile(cells.map(function (x) { return x.m; }), 0.8);
+      cells.forEach(function (x) { x.s = (E - x.m) / Math.max(E, 1); x.p = map([x.u, x.v]); x.r = dist(x.p, map([x.u + ru, x.v])); });
+      return cells;
+    }
+
+    // ---- Phần II: mỗi câu 4 ý x (Đúng, Sai) ----
+    function ringPoint(map, x, t, k) { return map([x.u + Math.cos(t * Math.PI / 8) * P2_RU * k, x.v + Math.sin(t * Math.PI / 8) * P2_RV * k]); }
+    // số ô có viền tròn in sẵn (hoặc đã tô) trong 8 ô của một câu
+    function countRings(cells, map) {
+      var paper = percentile(cells.map(function (x) {
+        return percentile([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (e) { var g = map([x.u + e[0] * P2_RU * 1.35, x.v + e[1] * P2_RV * 1.35]); return S(g[0], g[1]); }), 0.5);
+      }), 0.5);
+      return cells.filter(function (x) {
+        var dark = 0;
+        for (var t = 0; t < 16; t++) { // mỗi hướng: tìm nét tối nhất quanh bán kính ô
+          var m = 255;
+          for (var k = 0.75; k <= 1.3; k += 0.11) { var g = ringPoint(map, x, t, k); m = Math.min(m, S(g[0], g[1])); }
+          if (m < paper * 0.88) dark++;
+        }
+        return dark >= 12;
+      }).length;
+    }
+    function questionCells(q, du, dv) {
+      var cs = [];
+      for (var r = 0; r < 4; r++) for (var o = 0; o < 2; o++) cs.push({ o: o, u: P2_U[q % 2 * 2 + o] + du, v: P2_V0 + r * P2_DV + dv });
+      return cs;
+    }
+    var answers = [], seen = 0, rings = 8;
+    for (var bl = 0; bl < 4; bl++) {
+      var map = blockMap(bl);
+      if (!map) break;
+      var du = 0, dv = 0;
+      if (bl) { // bảng xa các ô vuông hơn: dịch nhẹ cho viền ô khớp nhất
+        var top = null, probe = questionCells(0, 0, 0);
+        for (var i = -5; i <= 5; i++) for (var j = -5; j <= 5; j++) {
+          var sum = 0.4 * (i * i + j * j);
+          probe.forEach(function (x) { for (var t = 0; t < 16; t += 2) { var g = ringPoint(map, { u: x.u + i * 0.01, v: x.v + j * 0.012 }, t, 1); sum += S(g[0], g[1]); } });
+          if (!top || sum < top.sum) top = { sum: sum, du: i * 0.01, dv: j * 0.012 };
+        }
+        du = top.du; dv = top.dv;
+      }
+      var qs = [questionCells(0, du, dv), questionCells(1, du, dv)], n = qs.map(function (c) { return countRings(c, map); });
+      var have = n[0] < 7 ? 0 : n[1] < 7 ? 1 : 2;
+      seen += have;
+      for (var q = 0; q < have; q++) if (bl * 2 + q < nq) rings = Math.min(rings, n[q]);
+      if (have) {
+        var cells = [].concat.apply([], qs.slice(0, have));
+        readCells(cells, map, P2_RU, P2_RV);
+        for (var r = 0; r < have * 4 && answers.length < nq * 4; r++) answers.push(decide(cells.slice(r * 2, r * 2 + 2)));
+      }
+      if (have < 2) break;
+    }
+    if (seen < nq) return { ok: false, error: seen ? 'Phiếu chỉ thấy ' + seen + ' câu Đúng/Sai, trong khi đang đặt ' + nq + ' câu. Sửa số câu ở thẻ Đáp án, hoặc chụp lại cho rõ cả Phần II.' : 'Không thấy các ô tròn Đúng/Sai của Phần II. Kiểm tra đúng loại phiếu và chụp rõ nét hơn.' };
+    // ---- SBD & mã đề ----
+    var sbdOk = uniq(found.slice(0, 4)) >= 3;
+    var sb = LAYOUT.sbd.map(function (m, i) { return found[i] ? [found[i].cx, found[i].cy] : H0(m); });
+    var Hs = homography([[0, 0], [1, 0], [1, 1], [0, 1]], sb);
+    if (!Hs) sbdOk = false;
+    function readDigits(u0, ncol) {
+      var cs = [];
+      for (var c = 0; c < ncol; c++) for (var r = 0; r < 10; r++) cs.push({ o: r, u: u0 + c * SB_DU, v: SB_V0 + r * SB_DV });
+      // Giấy cong làm lưới lệch vài điểm ảnh: dịch ngang, dịch hàng đầu, dịch hàng cuối sao cho
+      // tâm các ô trống (tất cả trừ ncol ô tối nhất) sáng nhất, tức không chạm viền ô.
+      var best = null;
+      for (var a = -3; a <= 3; a++) for (var b = -3; b <= 3; b++) for (var d = -3; d <= 3; d++) {
+        var ms = cs.map(function (x) { return measure(Hs, x.u + d * 0.01, x.v + (a * (9 - x.o) + b * x.o) / 9 * 0.01, SB_RU, SB_RV); });
+        ms.sort(function (p, q) { return q - p; });
+        var sc = -0.15 * (a * a + b * b + d * d);
+        for (var i = 0; i < ms.length - ncol; i++) sc += ms[i] / 10;
+        if (!best || sc > best.sc) best = { sc: sc, a: a, b: b, d: d };
+      }
+      cs.forEach(function (x) { x.v += (best.a * (9 - x.o) + best.b * x.o) / 9 * 0.01; x.u += best.d * 0.01; });
+      readCells(cs, Hs, SB_RU, SB_RV, DIGIT_K);
+      var out = [];
+      for (c = 0; c < ncol; c++) out.push(decide(cs.slice(c * 10, c * 10 + 10)));
+      return out;
+    }
+    var blank = function (n) { var a = []; for (var i = 0; i < n; i++) a.push({ cells: [], choice: -1, flag: 'không thấy' }); return a; };
+    var sbd = sbdOk ? readDigits(SB_U0, 6) : blank(6);
+    var made = sbdOk ? readDigits(MD_U0, 3) : blank(3);
+    // học sinh thường chỉ tô 2 số đầu: bỏ các cột trống ở cuối
+    var used = sbd.slice();
+    while (sbdOk && used.length && used[used.length - 1].choice === -1 && !used[used.length - 1].flag) used.pop();
+    return {
+      ok: true, markersFound: best.n, rings: rings, questionsSeen: seen, sbdVisible: sbdOk, corners: best.corners,
+      answers: answers,     // nq x 4 ý: choice 0 = Đúng, 1 = Sai, -1 = trống, -2 = tô cả hai
+      sbd: sbd, made: made,
+      sbdText: sbdOk ? used.map(digitChar).join('') : '',
+      madeText: made.map(digitChar).join('')
+    };
+  }
+  function digitChar(d) { return d.choice >= 0 ? String(d.choice) : '?'; }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+  var T_FILL = 0.20, T_FAINT = 0.11;
+  function decide(cells) {
+    var sorted = cells.slice().sort(function (a, b) { return b.s - a.s; });
+    var top = sorted[0], second = sorted[1];
+    var filled = cells.filter(function (c) { return c.s >= T_FILL; });
+    var res = { cells: cells, choice: -1, flag: '' };
+    if (filled.length === 0) {
+      if (top.s >= T_FAINT && top.s - second.s >= 0.07) { res.choice = top.o; res.flag = 'mờ'; }
+      else if (top.s >= T_FAINT) res.flag = 'mờ';
+      return res;
+    }
+    if (filled.length === 1) {
+      res.choice = top.o;
+      if (second.s >= T_FAINT) res.flag = 'nghi tẩy';
+      return res;
+    }
+    // >= 2 filled
+    if (top.s - second.s >= 0.18 && top.s > 1.8 * second.s) { res.choice = top.o; res.flag = 'nghi tẩy'; return res; }
+    res.choice = -2; res.flag = 'tô nhiều ô';
+    return res;
+  }
+
+  // Close-up photos without the page corners: find the 6-square row under Phần II
+  // (x = 0, 167, 252, 335, 500, 667), then two squares of the row above it.
+  function p2Frames(squares, w, h) {
+    var c = squares.filter(function (q) { return q.fill > 0.75; });
+    if (c.length > 160) c = c.slice().sort(function (a, b) { return b.fill - a.fill; }).slice(0, 160);
+    var minL = 0.25 * Math.max(w, h), out = [];
+    function near(x, y, tol, side) {
+      var b = null, bd = tol;
+      for (var i = 0; i < c.length; i++) {
+        var q = c[i], sd = Math.sqrt(q.area);
+        if (sd < side * 0.55 || sd > side * 1.8) continue;
+        var d = Math.hypot(q.cx - x, q.cy - y);
+        if (d < bd) { bd = d; b = q; }
+      }
+      return b;
+    }
+    for (var i = 0; i < c.length; i++) for (var j = 0; j < c.length; j++) {
+      if (i === j) continue;
+      var A = c[i], B = c[j], dx = B.cx - A.cx, dy = B.cy - A.cy, L = Math.hypot(dx, dy);
+      if (L < minL) continue;
+      var sa = Math.sqrt(A.area), sb = Math.sqrt(B.area), side = (sa + sb) / 2;
+      if (Math.max(sa, sb) / Math.min(sa, sb) > 1.8 || L / side < 22 || L / side > 90) continue;
+      var m = 0;
+      [0.2504, 0.378, 0.502, 0.75].forEach(function (t) { if (near(A.cx + dx * t, A.cy + dy * t, 0.035 * L, side)) m++; });
+      if (m < 3) continue;
+      var px = dy * (208 / 667), py = -dx * (208 / 667); // up, for text reading left to right
+      var T0 = near(A.cx + px, A.cy + py, 0.11 * L, side), T2 = near(A.cx + dx * 0.752 + px, A.cy + dy * 0.752 + py, 0.11 * L, side);
+      if (!T0 || !T2) continue;
+      if (near((T0.cx + T2.cx) / 2, (T0.cy + T2.cy) / 2, 0.035 * L, side)) m++;
+      out.push({ score: m, src: [[0, 770], [502, 769], [667, 976], [0, 980]],
+        dst: [[T0.cx, T0.cy], [T2.cx, T2.cy], [B.cx, B.cy], [A.cx, A.cy]] });
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out.slice(0, 4);
+  }
+
+  function findMarker(squares, H0, m) {
+    var c = H0(m);
+    var s = dist(H0([m[0] + 10, m[1]]), c) / 10; // px per canonical unit
+    var R = 34 * s, expSide = 16 * s;
+    var bestM = null;
+    for (var i = 0; i < squares.length; i++) {
+      var q = squares[i];
+      var side = Math.sqrt(q.area);
+      if (side < expSide * 0.45 || side > expSide * 2.0) continue;
+      var d = Math.hypot(q.cx - c[0], q.cy - c[1]);
+      if (d > R) continue;
+      var cost = d + (q.fill < 0.84 ? R * 0.3 : 0);
+      if (!bestM || cost < bestM.cost) bestM = { cx: q.cx, cy: q.cy, d: d, cost: cost };
+    }
+    return bestM;
+  }
+
+  function toGray(rgba, n) {
+    var g = new Uint8Array(n);
+    for (var i = 0, j = 0; i < n; i++, j += 4) g[i] = (rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) / 1000;
+    return g;
+  }
+
+  var api = { analyze: analyze, toGray: toGray, T_FILL: T_FILL };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OMR = api;
+})(this);
+
+// Đọc đáp án Đúng/Sai từ bảng Excel/Word hoặc văn bản.
+// extract(grid) -> { keys: { '111': ['Đ','S',...4 ý mỗi câu, tối đa 8 câu] } }   ('' = thiếu)
+(function (root) {
+  'use strict';
+  function norm(v) { return v === null || v === undefined ? '' : String(v).normalize('NFC').replace(/[\u00a0\s]+/g, ' ').replace(/[Ðð]/g, 'Đ').trim(); }
+  function up(v) { return norm(v).toUpperCase(); }
+  function codeOf(c) {
+    var s = up(c), m = s.match(/^(?:MÃ\s*ĐỀ|MA\s*DE|MÃ|ĐỀ|DE|MĐ|MD)\s*(?:SỐ|SO)?\s*[:#\-\.]?\s*(\d{1,4})\s*:?$/);
+    if (m) return m[1].padStart(3, '0');
+    m = s.match(/^(\d{3,4})\s*:?$/);
+    return m ? m[1] : null;
+  }
+  // các giá trị Đ/S trong một ô: "Đ", "Đúng", "ĐSĐS", "a) Đ b) S", "1. ĐSĐĐ"
+  function valuesIn(c, allowD) {
+    var s = up(c).replace(/ĐÚNG|DUNG|TRUE/g, 'Đ').replace(/SAI|FALSE/g, 'S');
+    s = s.replace(/^(?:CÂU|CAU)?\s*\d{1,2}\s*[.:)\-]?\s*(?=[^\d\s])/, '').replace(/(^|[\s,;])[A-D]\s*[).:\-]\s*/g, '$1');
+    if (!(allowD ? /^[ĐDS](?:[\s,;.\-\/|]*[ĐDS])*$/ : /^[ĐS](?:[\s,;.\-\/|]*[ĐS])*$/).test(s)) return [];
+    return s.match(/[ĐDS]/g).map(function (x) { return x === 'D' ? 'Đ' : x; });
+  }
+  var MAXV = 32; // 8 câu x 4 ý
+  function fits(n) { return n >= 4 && n <= MAXV && n % 4 === 0; }
+  // các số câu liền nhau (13, 14, 15...) -> danh sách tăng dần, ngược lại null
+  function consecutive(list) {
+    var u = list.filter(function (x, i) { return list.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+    return u.length && u.length <= 8 && u.every(function (x, i) { return x === u[0] + i; }) ? u : null;
+  }
+  function byRows(grid, allowD) { // mã đề ở đầu dòng, hoặc mã đề làm tiêu đề khối
+    var keys = {}, cur = null;
+    grid.forEach(function (row) {
+      row = row.filter(function (c) { return c !== ''; });
+      if (!row.length) return;
+      for (var j = 0; j < row.length; j++) { var cc = codeOf(row[j]); if (cc) { cur = cc; row = row.slice(j + 1); break; } }
+      if (!cur) return;
+      var vals = [];
+      row.forEach(function (c) { vals = vals.concat(valuesIn(c, allowD)); });
+      if (!vals.length) return;
+      var a = keys[cur] || (keys[cur] = []), y = up(row[0]).match(/^([A-D])\s*[).]?$/);
+      if (y && vals.length === row.length - 1) { // dòng "a | Đ | S": mỗi cột là một câu
+        vals.forEach(function (v, q) { a[q * 4 + 'ABCD'.indexOf(y[1])] = v; });
+      } else vals.forEach(function (v) { a.push(v); });
+    });
+    return keys;
+  }
+  function byCols(grid, allowD) { // mã đề nằm ngang ở dòng tiêu đề
+    var keys = {}, codes = null;
+    grid.forEach(function (row) {
+      var cs = [], n = 0;
+      row.forEach(function (c, j) { var cc = codeOf(c); if (cc) cs.push([j, cc]); if (valuesIn(c, allowD).length) n++; });
+      if (cs.length && !n) { codes = cs; return; }
+      if (codes) codes.forEach(function (c) { valuesIn(row[c[0]], allowD).forEach(function (v) { (keys[c[1]] || (keys[c[1]] = [])).push(v); }); });
+    });
+    return keys;
+  }
+  // Dạng khối: tiêu đề "Mã đề 111", rồi các dòng "13 | S | S | Đ | S". Chỉ nhận dòng mà mọi ô đều là Đ/S
+  // và đủ 4 ý mỗi câu, nên bỏ qua Phần I, Phần III và phần ghi chú.
+  function blocks(grid, allowD) {
+    var out = [], cur = null;
+    grid.forEach(function (row) {
+      var cells = row.filter(function (c) { return c !== ''; });
+      if (!cells.length) return;
+      var at = [];
+      cells.forEach(function (c, i) { if (codeOf(c)) at.push(i); });
+      var head = -1;
+      if (at.length === 1) {
+        var others = cells.filter(function (c, i) { return i !== at[0]; });
+        if (at[0] === 0 && cells.length > 1) head = 0;
+        else if (at[0] === cells.length - 1 && cells.length <= 4 && !others.some(function (c) { return /\d/.test(c); })) head = at[0];
+      }
+      var rest = cells;
+      if (head >= 0) { var hc = codeOf(cells[head]); if (!cur || cur.code !== hc) { cur = { code: hc, rows: [], n: 0 }; out.push(cur); } rest = cells.slice(head + 1); }
+      if (!rest.length) return;
+      var num = null, m = up(rest[0]).match(/^(?:CÂU|CAU)?\s*(\d{1,2})\s*[.:)]?$/), v = [];
+      if (m) { num = +m[1]; rest = rest.slice(1); }
+      else if (!valuesIn(rest[0], allowD).length) rest = rest.slice(1);
+      for (var i = 0; i < rest.length; i++) { var x = valuesIn(rest[i], allowD); if (!x.length) return; v = v.concat(x); }
+      if (!fits(v.length)) return;
+      if (!cur || cur.n + v.length > MAXV || (num !== null && cur.rows.some(function (r) { return r.num === num; }))) { cur = { code: null, rows: [], n: 0 }; out.push(cur); }
+      for (i = 0; i < v.length; i += 4) cur.rows.push({ num: v.length === 4 ? num : null, v: v.slice(i, i + 4) });
+      cur.n += v.length;
+    });
+    out = out.filter(function (b) { return b.n; });
+    // số câu trong đề (13, 14, ...) -> Câu 1, Câu 2, ... trên phiếu
+    var nums = [];
+    out.forEach(function (b) { b.rows.forEach(function (r) { if (r.num !== null) nums.push(r.num); }); });
+    nums = consecutive(nums);
+    out.forEach(function (b) {
+      b.vals = [];
+      b.rows.forEach(function (r, i) {
+        var q = nums && r.num !== null ? nums.indexOf(r.num) : i;
+        r.v.forEach(function (x, y) { b.vals[q * 4 + y] = x; });
+      });
+    });
+    return { list: out, nums: nums };
+  }
+  function extract(grid, strictOnly) {
+    grid = grid.map(function (r) { return (r || []).map(norm); });
+    // "D" không dấu chỉ được hiểu là Đúng khi file không có Đ và không có đáp án A/B/C của Phần I
+    var flat = [].concat.apply([], grid).map(up);
+    var allowD = !flat.some(function (c) { return valuesIn(c, false).indexOf('Đ') >= 0 || /^[ABC]$/.test(c) || /^(?:\d+\s*[.\-:]?\s*)?[ABCD]*[ABC][ABCD]*$/.test(c); });
+    var b = blocks(grid, allowD), strict = {};
+    b.list.forEach(function (x) { if (x.code && !strict[x.code]) strict[x.code] = x.vals; });
+    var best = null;
+    (strictOnly ? [strict] : [strict, byRows(grid, allowD), byCols(grid, allowD)]).forEach(function (t, i) {
+      var out = {}, full = 0, codes = 0;
+      Object.keys(t).forEach(function (k) {
+        var a = Array.from(t[k], function (x) { return x || ''; });
+        while (a.length % 4) a.push('');
+        if (a.filter(Boolean).length < 4 || !fits(a.length) || (i && t[k].length % 4)) return; // lẻ ý: không chắc đúng cấu trúc
+        out[k] = a; codes++; if (a.every(Boolean)) full++;
+      });
+      var sc = codes ? codes + full * 100 + (i ? 0 : 50) : 0;
+      if (!best || sc > best.sc) best = { keys: out, sc: sc, nums: i === 0 ? b.nums : null };
+    });
+    return best;
+  }
+
+  // Ảnh: mỗi grid là một lượt đọc với ngưỡng khác nhau (row.y, row.h, row.gap do readTable gắn vào).
+  // Gom các dòng "13 S S Đ S" cùng vị trí giữa các lượt rồi lấy theo đa số; không đủ chắc thì để trống.
+  // -> { list: [{ code: '', vals: [4 ý x số câu], y, h, wide }], nums }
+  function vote(grids) {
+    var groups = [];
+    grids.forEach(function (g, run) {
+      g.forEach(function (row) {
+        if (!row.length || !/[\d?]/.test(row[0])) return;
+        var rest = row.slice(1), v = rest.join('').replace(/D/g, 'Đ').replace(/5/g, 'S');
+        if (!/^[ĐS?]+$/.test(v) || !fits(v.length)) return;
+        if (rest.length >= 4 && row.gap < 0.8) return; // chữ cách nhau như đoạn văn, không phải bảng
+        if (v.replace(/\?/g, '').length < v.length * 0.75) return;
+        var c = { run: run, y: row.y, h: row.h, box: row.box, num: row[0], v: v }, gr = null;
+        groups.forEach(function (x) { if (x[0].v.length === v.length && Math.abs(x[0].y - c.y) < 0.7 * c.h) gr = x; });
+        if (gr) gr.push(c); else groups.push([c]);
+      });
+    });
+    function top(list, need) {
+      var c = {}, best = '', n = 0;
+      list = list.filter(function (x) { return x && x !== '?'; });
+      list.forEach(function (x) { c[x] = (c[x] || 0) + 1; if (c[x] > n) { n = c[x]; best = x; } });
+      return n >= need * list.length ? best : '';
+    }
+    var rows = groups.filter(function (g) { return g.length >= 2; }).map(function (g) {
+      var vals = g[0].v.split('').map(function (_, j) { return top(g.map(function (c) { return c.v[j]; }), 0.7); });
+      var two = g.filter(function (c) { return c.num.length === 2; }), one = g.filter(function (c) { return c.num.length === 1; }), nm = two.length >= one.length ? two : one;
+      var num = nm.length ? nm[0].num.split('').map(function (_, j) { return top(nm.map(function (c) { return c.num[j]; }), 0.6) || '?'; }).join('') : '';
+      return { y: g[0].y, h: g[0].h, box: g[0].box, vals: vals, num: num };
+    }).filter(function (r) { return r.vals.filter(Boolean).length >= r.vals.length * 0.75; }).sort(function (a, b) { return a.y - b.y; });
+    if (!rows.length) return null;
+    var nums = consecutive(rows.filter(function (r) { return /^\d{1,2}$/.test(r.num); }).map(function (r) { return +r.num; }));
+    var place = function (r) { // câu thứ mấy, dựa vào chữ số cuối đọc được
+      if (nums && r.num) for (var i = 0; i < nums.length; i++) if (String(nums[i]).slice(-1) === r.num.slice(-1)) return i;
+      return -1;
+    };
+    var list = [], prev = null, lastQ = -1;
+    rows.forEach(function (r) {
+      if (r.vals.length >= 8) { list.push({ code: '', y: r.y, h: r.h, wide: true, box: r.box, vals: r.vals }); prev = null; return; }
+      var q = place(r), b = list[list.length - 1];
+      if (!prev || r.y - prev.y > 6 * r.h || (q >= 0 && q <= lastQ) || lastQ >= 7) { b = { code: '', y: r.y, h: r.h, vals: [] }; list.push(b); lastQ = -1; }
+      if (q < 0) q = lastQ + 1;
+      for (var y = 0; y < 4; y++) b.vals[q * 4 + y] = r.vals[y];
+      lastQ = q; prev = r;
+    });
+    list.forEach(function (b) { b.vals = Array.from(b.vals, function (x) { return x || ''; }); });
+    return { list: list, nums: nums };
+  }  // lines: [{ text, y }] do bộ đọc chữ trả về; mỗi khối lấy tiêu đề mã đề gần nhất phía trên nó
+  function headings(list, lines) {
+    var hs = [];
+    lines.forEach(function (l) {
+      var s = norm(l.text).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Đ/g, 'D');
+      var m = s.match(/(?:^|\s)(?:MA\s*)?(?:D[EÊ]|MA)\s*(?:SO)?\s*[:.\-]?\s*([\dIL!|]{3,4})(?!\s*[,;\d])/);
+      if (m && s.length < 40) { m = m[1].replace(/[IL!|]/g, '1'); hs.push({ code: m, y: l.y }); }
+    });
+    list.forEach(function (b, i) {
+      if (b.code || b.wide) return;
+      var from = i ? list[i - 1].y : -Infinity, best = null;
+      hs.forEach(function (h) { if (h.y > from && h.y < b.y && (!best || h.y > best.y)) best = h; });
+      if (best) b.code = best.code;
+    });
+  }
+
+  // Word .docx document.xml -> grid (tables as cells; paragraphs as tokens)
+  function docxGrid(xml) {
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    var body = doc.getElementsByTagNameNS(W, 'body')[0], grid = [];
+    function txt(el) { var t = el.getElementsByTagNameNS(W, 't'), s = ''; for (var i = 0; i < t.length; i++) s += t[i].textContent; return s; }
+    function paraText(el) {
+      var ps = el.getElementsByTagNameNS(W, 'p'), out = [];
+      for (var i = 0; i < ps.length; i++) out.push(txt(ps[i]));
+      return out.join(' ');
+    }
+    for (var n = body.firstElementChild; n; n = n.nextElementSibling) {
+      if (n.localName === 'tbl') {
+        var rows = n.getElementsByTagNameNS(W, 'tr');
+        for (var r = 0; r < rows.length; r++) {
+          var row = [], tcs = rows[r].children;
+          for (var c = 0; c < tcs.length; c++) if (tcs[c].localName === 'tc') row.push(paraText(tcs[c]));
+          grid.push(row);
+        }
+      } else if (n.localName === 'p') {
+        grid.push(tokenize(txt(n)));
+      }
+    }
+    return grid;
+  }
+  // free text line -> tokens, keeping "Mã đề 101" and "1.A" together
+  function tokenize(line) {
+    var s = norm(line).replace(/(MÃ\s*ĐỀ|Mã\s*đề|mã\s*đề|MÃ|Mã|ĐỀ|Đề)\s*(?:số)?\s*[:#\-\.]?\s*(\d)/g, function (m, a, d) { return a.replace(/\s+/g, '') + '_' + d; });
+    return s.split(/[\s|\t;,]+/).filter(Boolean).map(function (t) { return t.replace(/^([^\d_]+)_(\d)/, '$1 $2'); });
+  }
+  function textGrid(text) { return text.split(/\r?\n/).map(tokenize); }
+
+  var api = { extract: extract, vote: vote, headings: headings, docxGrid: docxGrid, textGrid: textGrid, tokenize: tokenize };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KeyParse = api;
+})(this);
+
+// Reads printed answer-key tables (letters A-D, Đ, S, O and digits) from a photo, without any OCR library.
+// Glyphs are segmented, then matched against templates rendered from common fonts, with hole counts.
+(function (root) {
+  'use strict';
+  var CHARS = 'ABCDĐOS0123456789';
+  var GW = 10, GH = 14;
+  var templates = null;
+
+  function boxBlur(src, w, h, r) { // separable box blur, Float32
+    var tmp = new Float32Array(w * h), out = new Float32Array(w * h), x, y, s, n;
+    for (y = 0; y < h; y++) {
+      var o = y * w; s = 0; n = 0;
+      for (x = 0; x < Math.min(w, r + 1); x++) { s += src[o + x]; n++; }
+      for (x = 0; x < w; x++) {
+        tmp[o + x] = s / n;
+        if (x + r + 1 < w) { s += src[o + x + r + 1]; n++; }
+        if (x - r >= 0) { s -= src[o + x - r]; n--; }
+      }
+    }
+    for (x = 0; x < w; x++) {
+      s = 0; n = 0;
+      for (y = 0; y < Math.min(h, r + 1); y++) { s += tmp[y * w + x]; n++; }
+      for (y = 0; y < h; y++) {
+        out[y * w + x] = s / n;
+        if (y + r + 1 < h) { s += tmp[(y + r + 1) * w + x]; n++; }
+        if (y - r >= 0) { s -= tmp[(y - r) * w + x]; n--; }
+      }
+    }
+    return out;
+  }
+  function normalize(gray, w, h) {
+    var f = new Float32Array(w * h);
+    for (var i = 0; i < f.length; i++) f[i] = gray[i];
+    var r = Math.max(8, Math.round(Math.max(w, h) / 70));
+    var bg = boxBlur(boxBlur(f, w, h, r), w, h, r);
+    var sm = boxBlur(f, w, h, 1);
+    var out = new Float32Array(w * h);
+    for (i = 0; i < f.length; i++) out[i] = Math.min(255, 255 * sm[i] / Math.max(bg[i], 1));
+    return out;
+  }
+  function binarize(norm, w, h, t, noClose) {
+    var b = new Uint8Array(w * h), i, x, y;
+    for (i = 0; i < b.length; i++) b[i] = norm[i] < t ? 1 : 0;
+    if (noClose) return b;
+    // closing 3x3: dilate then erode
+    var d = new Uint8Array(w * h);
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+      i = y * w + x;
+      d[i] = b[i] | b[i - 1] | b[i + 1] | b[i - w] | b[i + w] | b[i - w - 1] | b[i - w + 1] | b[i + w - 1] | b[i + w + 1];
+    }
+    var e = new Uint8Array(w * h);
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+      i = y * w + x;
+      e[i] = d[i] & d[i - 1] & d[i + 1] & d[i - w] & d[i + w] & d[i - w - 1] & d[i - w + 1] & d[i + w - 1] & d[i + w + 1];
+    }
+    return e;
+  }
+  function label(bin, w, h) {
+    var lab = new Int32Array(w * h), stack = new Int32Array(w * h), comps = [], id = 0;
+    for (var i = 0; i < w * h; i++) {
+      if (!bin[i] || lab[i]) continue;
+      id++; var sp = 0; stack[sp++] = i; lab[i] = id;
+      var x0 = w, y0 = h, x1 = 0, y1 = 0, a = 0;
+      while (sp) {
+        var p = stack[--sp], x = p % w, y = (p - x) / w; a++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          var q = ny * w + nx;
+          if (bin[q] && !lab[q]) { lab[q] = id; stack[sp++] = q; }
+        }
+      }
+      comps.push({ id: id, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, area: a });
+    }
+    return { lab: lab, comps: comps };
+  }
+  // binary mask (Uint8Array mw*mh) -> descriptor
+  function describe(mask, mw, mh) {
+    // holes: background 4-connected regions not touching the border
+    var seen = new Uint8Array(mw * mh), holes = 0, stack = [], minHole = Math.max(2, mw * mh * 0.012);
+    for (var i = 0; i < mw * mh; i++) {
+      if (mask[i] || seen[i]) continue;
+      var border = false, n = 0; stack.length = 0; stack.push(i); seen[i] = 1;
+      while (stack.length) {
+        var p = stack.pop(), x = p % mw, y = (p - x) / mw; n++;
+        if (x === 0 || y === 0 || x === mw - 1 || y === mh - 1) border = true;
+        if (x > 0 && !mask[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack.push(p - 1); }
+        if (x < mw - 1 && !mask[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack.push(p + 1); }
+        if (y > 0 && !mask[p - mw] && !seen[p - mw]) { seen[p - mw] = 1; stack.push(p - mw); }
+        if (y < mh - 1 && !mask[p + mw] && !seen[p + mw]) { seen[p + mw] = 1; stack.push(p + mw); }
+      }
+      if (!border && n >= minHole) holes++;
+    }
+    var g = new Float32Array(GW * GH), cnt = new Float32Array(GW * GH);
+    for (var y = 0; y < mh; y++) for (var x = 0; x < mw; x++) {
+      var gx = Math.min(GW - 1, Math.floor(x * GW / mw)), gy = Math.min(GH - 1, Math.floor(y * GH / mh));
+      g[gy * GW + gx] += mask[y * mw + x]; cnt[gy * GW + gx]++;
+    }
+    for (i = 0; i < g.length; i++) g[i] = cnt[i] ? g[i] / cnt[i] : 0;
+    var fill = 0; for (i = 0; i < mask.length; i++) fill += mask[i];
+    return { g: g, holes: holes, ar: mw / mh, fill: fill / mask.length };
+  }
+  function buildTemplates() {
+    var fonts = ['Arial', 'Helvetica', 'Calibri', 'Segoe UI', 'Roboto', 'Times New Roman', 'Tahoma', 'Verdana', 'DejaVu Sans', 'Liberation Sans', 'sans-serif', 'serif'];
+    var out = [], cv = document.createElement('canvas'); cv.width = 120; cv.height = 120;
+    var cx = cv.getContext('2d', { willReadFrequently: true });
+    fonts.forEach(function (f) {
+      ['', 'bold '].forEach(function (wt) {
+        for (var k = 0; k < CHARS.length; k++) {
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, 120, 120);
+          cx.fillStyle = '#000'; cx.font = wt + '72px "' + f + '"'; cx.textBaseline = 'middle';
+          cx.fillText(CHARS[k], 20, 60);
+          var d = cx.getImageData(0, 0, 120, 120).data, x0 = 120, y0 = 120, x1 = -1, y1 = -1;
+          for (var y = 0; y < 120; y++) for (var x = 0; x < 120; x++) if (d[(y * 120 + x) * 4] < 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          if (x1 < 0) continue;
+          var mw = x1 - x0 + 1, mh = y1 - y0 + 1, m = new Uint8Array(mw * mh);
+          for (y = 0; y < mh; y++) for (x = 0; x < mw; x++) m[y * mw + x] = d[((y + y0) * 120 + x + x0) * 4] < 128 ? 1 : 0;
+          var ds = describe(m, mw, mh); ds.ch = CHARS[k]; out.push(ds);
+        }
+      });
+    });
+    return out;
+  }
+  function classify(ds) { // best letter and best digit
+    if (!templates) templates = buildTemplates();
+    var acc = { let: {}, dig: {} };
+    for (var t = 0; t < templates.length; t++) {
+      var T = templates[t], d = 0;
+      for (var i = 0; i < T.g.length; i++) { var e = T.g[i] - ds.g[i]; d += e * e; }
+      d = Math.sqrt(d / T.g.length);
+      d += Math.abs(Math.log(ds.ar / T.ar)) * 0.25;
+      if (T.holes !== ds.holes) d += 0.15;
+      var isD = T.ch >= '0' && T.ch <= '9', key = isD ? 'dig' : 'let';
+      var cur = acc[key];
+      if (!cur.b || d < cur.b.d) { if (cur.b && cur.b.ch !== T.ch) cur.s = cur.b; cur.b = { ch: T.ch, d: d }; if (cur.s && cur.s.ch === T.ch) cur.s = null; }
+      else if (T.ch !== cur.b.ch && (!cur.s || d < cur.s.d)) cur.s = { ch: T.ch, d: d };
+    }
+    function fin(c) { return { ch: c.b.ch, d: c.b.d, m: c.s ? c.s.d - c.b.d : 1 }; }
+    var bl = fin(acc.let), bd = fin(acc.dig);
+    return { let: bl, dig: bd };
+  }
+  function ok(r) { return r.d < 0.42 || (r.d < 0.6 && r.m > 0.07); }
+  // gray: Uint8 array; returns { lines: [[token,...],...], debug }
+  function readTable(gray, w, h, t, noClose) {
+    var norm = normalize(gray, w, h), bin = binarize(norm, w, h, t || 195, noClose), raw = new Uint8Array(w * h);
+    for (var ri = 0; ri < raw.length; ri++) raw[ri] = norm[ri] < (t || 195) ? 1 : 0;
+    var L = label(bin, w, h), lab = L.lab, W = Math.max(w, h);
+    var glyphs = [];
+    L.comps.forEach(function (c) {
+      if (c.h < W * 0.007 || c.h > W * 0.06 || c.w > W * 0.06 || c.w < 2) return;
+      var ar = c.w / c.h; if (ar > 2.4 || ar < 0.08) return;
+      if (c.area / (c.w * c.h) < 0.1) return;
+      var m = new Uint8Array(c.w * c.h);
+      for (var y = 0; y < c.h; y++) for (var x = 0; x < c.w; x++) { var q = (y + c.y) * w + x + c.x; m[y * c.w + x] = lab[q] === c.id && raw[q] ? 1 : 0; }
+      var ds = describe(m, c.w, c.h);
+      // very thin vertical strokes are "1"
+      var k = ar < 0.28 ? { let: { ch: '?', d: 1, m: 0 }, dig: { ch: '1', d: 0.1, m: 1 } } : classify(ds);
+      if (ar > 1.05 && !ok(k.let) && !ok(k.dig)) { // two touching characters: split at the thinnest column
+        var proj = [], bi = -1, bv = 1e9;
+        for (x = 0; x < c.w; x++) { var sum = 0; for (y = 0; y < c.h; y++) sum += m[y * c.w + x]; proj.push(sum); }
+        for (x = Math.round(c.w * 0.3); x <= Math.round(c.w * 0.7); x++) if (proj[x] < bv) { bv = proj[x]; bi = x; }
+        var parts = [[0, bi], [bi, c.w]].map(function (r) {
+          var pw = r[1] - r[0], pm = new Uint8Array(pw * c.h);
+          for (var yy = 0; yy < c.h; yy++) for (var xx = 0; xx < pw; xx++) pm[yy * pw + xx] = m[yy * c.w + xx + r[0]];
+          return { x0: r[0], w: pw, k: classify(describe(pm, pw, c.h)) };
+        });
+        if (parts.every(function (p) { return ok(p.k.let) || ok(p.k.dig); })) {
+          parts.forEach(function (p) { glyphs.push({ x: c.x + p.x0, y: c.y, w: p.w, h: c.h, cy: c.y + c.h / 2, k: p.k }); });
+          return;
+        }
+      }
+      if (ar > 1.4) return;
+      glyphs.push({ x: c.x, y: c.y, w: c.w, h: c.h, cy: c.y + c.h / 2, k: k });
+    });
+    // estimate skew from nearest right-hand neighbours, then work in deskewed coordinates
+    var angs = [];
+    glyphs.forEach(function (g) {
+      var gx = g.x + g.w / 2, best = null, bd = 1e9;
+      glyphs.forEach(function (o) {
+        if (o === g) return;
+        var dx = o.x + o.w / 2 - gx, dy = o.cy - g.cy;
+        if (dx <= 0 || dx > 6 * g.h || Math.abs(dy) > 0.6 * dx || o.h / g.h < 0.7 || o.h / g.h > 1.4) return;
+        if (dx < bd) { bd = dx; best = dy / dx; }
+      });
+      if (best !== null) angs.push(Math.atan(best));
+    });
+    angs.sort(function (a, b) { return a - b; });
+    var ang = angs.length ? angs[angs.length >> 1] : 0, ca = Math.cos(ang), sa = Math.sin(ang);
+    glyphs.forEach(function (g) {
+      var cx = g.x + g.w / 2, cy = g.cy, rx = cx * ca + cy * sa, ry = -cx * sa + cy * ca;
+      g.x = rx - g.w / 2; g.cy = ry; g.y = ry - g.h / 2;
+    });
+    // words: horizontally close glyphs of similar height
+    glyphs.sort(function (a, b) { return a.x - b.x; });
+    var words = [];
+    glyphs.forEach(function (g) {
+      var best = null;
+      for (var i = words.length - 1; i >= 0; i--) {
+        var wd = words[i], gap = g.x - wd.x1, hh = Math.max(wd.h, g.h);
+        if (gap >= -2 && gap < 0.55 * hh && Math.abs(g.cy - wd.cy) < 0.35 * hh && g.h / wd.h > 0.6 && g.h / wd.h < 1.6) { best = wd; break; }
+      }
+      if (best) { best.gl.push(g); best.x1 = Math.max(best.x1, g.x + g.w); best.cy = g.cy; best.h = Math.max(best.h, g.h); best.y0 = Math.min(best.y0, g.y); best.y1 = Math.max(best.y1, g.y + g.h); }
+      else words.push({ gl: [g], x0: g.x, x1: g.x + g.w, cy: g.cy, h: g.h, y0: g.y, y1: g.y + g.h });
+    });
+    // lines: chain words left to right (tolerates skew)
+    words.sort(function (a, b) { return a.x0 - b.x0; });
+    var lines = [];
+    words.forEach(function (wd) {
+      var cy = (wd.y0 + wd.y1) / 2, hh = wd.y1 - wd.y0, best = null, bd = 1e9;
+      lines.forEach(function (ln) {
+        var last = ln[ln.length - 1], lcy = (last.y0 + last.y1) / 2, lh = last.y1 - last.y0, d = Math.abs(cy - lcy);
+        if (d < 0.5 * Math.max(hh, lh) && wd.x0 > last.x0 && d < bd) { best = ln; bd = d; }
+      });
+      if (best) best.push(wd); else lines.push([wd]);
+    });
+    lines = lines.filter(function (l) { return l.length >= 2; }).map(function (l) {
+      var hs = l.map(function (w) { return w.y1 - w.y0; }).sort(function (a, b) { return a - b; }), med = hs[hs.length >> 1];
+      return l.filter(function (w) { var hh = w.y1 - w.y0; return hh >= 0.65 * med && hh <= 1.4 * med; });
+    }).filter(function (l) { return l.length >= 1; });
+    lines.sort(function (a, b) { return a[0].cy - b[0].cy; });
+    var pos = lines.map(function (l) {
+      var g = Infinity, h = l.map(function (w) { return w.h; }).sort(function (a, b) { return a - b; })[l.length >> 1];
+      for (var i = 1; i < l.length; i++) g = Math.min(g, (l[i].x0 - l[i - 1].x1) / h);
+      return { y: l[0].cy, h: h, gap: g, box: [l[0].x0, l[0].y0, l[0].x1, l[0].y1] };
+    });
+    var grid = lines.map(function (l) {
+      return l.map(function (w) {
+        var hmax = Math.max.apply(null, w.gl.map(function (g) { return g.h; }));
+        if (w.gl.length === 1) {
+          var g1 = w.gl[0].k, pick = g1.let.d <= g1.dig.d + 0.05 ? g1.let : g1.dig;
+          if (!ok(pick)) pick = ok(g1.let) ? g1.let : g1.dig;
+          return ok(pick) ? pick.ch : '?';
+        }
+        var nd = 0, nl = 0;
+        w.gl.forEach(function (g) { if (g.h < 0.8 * hmax) return; if (ok(g.k.dig) || ok(g.k.let)) { if (g.k.dig.d < g.k.let.d) nd++; else nl++; } });
+        var mode = nd > 0 && nd >= nl ? 'dig' : 'let';
+        var ws = w.gl.map(function (g) { return g.w; }).sort(function (a, b) { return a - b; }), wmed = ws[ws.length >> 1];
+        var tok = w.gl.map(function (g) {
+          if (g.h < 0.8 * hmax) return '?';
+          if (mode === 'dig' && w.gl.length >= 3 && g.w > 0.9 * hmax) return '?'; // e.g. the "M" of "Mã
+          var r = g.k[mode], o = g.k[mode === 'dig' ? 'let' : 'dig'];
+          if (ok(o) && o.d < r.d - 0.08) r = o; // clearly the other kind, e.g. "6A" from "6.A"
+          return ok(r) ? r.ch : '?';
+        }).join('');
+        var m = tok.match(/^\?+(\d{3,4})$/); // "Mã 101" read as "??101"
+        return m ? m[1] : tok;
+      });
+    });
+    // most exam codes have 3 digits: "8132" next to "209" is a misread label letter + 132
+    var n3 = 0, n4 = 0;
+    grid.forEach(function (r) { r.forEach(function (t) { if (/^\d{3}$/.test(t)) n3++; else if (/^\d{4}$/.test(t)) n4++; }); });
+    if (n3 >= n4) grid = grid.map(function (r) { return r.map(function (t) { return /^\d{4}$/.test(t) ? t.slice(1) : t; }); });
+    grid.forEach(function (r, i) { r.y = pos[i].y; r.h = pos[i].h; r.gap = pos[i].gap; r.box = pos[i].box; });
+    grid.angle = ang;
+    return grid;
+  }
+
+  root.KeyOCR = { readTable: readTable };
+})(this);
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const MAXQ=8,L='ĐS',NAME=['Đúng','Sai'],Y='abcd';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+// khóa lưu riêng (ds.*) để không lẫn với bản chấm ABCD khi hai trang chung một địa chỉ
+const cfg=Object.assign({keysText:'',numQ:2,scale:[0.1,0.25,0.5,1]},store.get('ds.cfg',{}));
+let NQ=Math.min(MAXQ,Math.max(1,cfg.numQ|0||2));  // số câu Đúng/Sai đang chấm
+const qList=n=>Array.from({length:n==null?NQ:n},(_,i)=>i);
+const num=v=>{const s=String(v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):null};
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>x==null||x===''?'–':String(r2(x)).replace('.',',');
+const maxScore=()=>r2(NQ*cfg.scale[3]);
+let keys={};                              // mã đề -> 4 số mỗi câu: 0 Đúng, 1 Sai, -1 chưa có
+let results=store.get('ds.results',[]);   // mỗi bài giữ nguyên bài đọc được để chấm lại khi đổi đáp án
+let cur=null,img=null;                    // bài đang xem; ảnh của bài đó (không lưu)
+let stickyCode=null;
+const saveAll=()=>{if(!store.set('ds.results',results))$('#msg').innerHTML='<div class="msg err">Trình duyệt không lưu được bảng điểm. Hãy sao chép bảng điểm ra Excel trước khi đóng trang.</div>';$('#nRes').textContent=results.length?'('+results.length+')':''};
+
+function renderSticky(){
+  $('#sticky').innerHTML=stickyCode?'<div class="msg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Bài không đọc được mã đề sẽ chấm theo mã <b>'+esc(stickyCode)+'</b><button class="btn ghost" id="bUnstick" style="min-height:40px;padding:6px 14px;margin-left:auto">Bỏ</button></div>':'';
+  if(stickyCode)$('#bUnstick').onclick=()=>{stickyCode=null;renderSticky()};
+}
+
+// ---------- tabs ----------
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab);
+  if(b.dataset.tab==='bang')renderResults();
+  if(b.dataset.tab==='cham'&&cur)renderCur();
+});
+
+// ---------- đáp án ----------
+function parseKeys(text){
+  const out={},errs=[];
+  text.normalize('NFC').split(/\r?\n/).forEach((line,i)=>{
+    const t=line.trim();if(!t)return;
+    const m=t.match(/^(\d{1,4})(?:[\s,;:\-]+(.*))?$/);
+    if(!m){errs.push('Dòng '+(i+1)+': không thấy mã đề ở đầu dòng');return}
+    const code=m[1].padStart(3,'0');
+    const rest=(m[2]||'').toUpperCase().replace(/Ð/g,'Đ').replace(/ĐÚNG/g,'Đ').replace(/SAI/g,'S').replace(/CÂU/g,' ').replace(/(^|[\s,;])[A-D]\s*[).:]/g,'$1').replace(/[\d\s,;:.()\-\/|]/g,'');
+    if(/[^ĐDS?]/.test(rest)){errs.push('Mã '+code+': có ký tự lạ "'+rest.replace(/[ĐDS?]/g,'')+'", chỉ dùng Đ, S hoặc ?. Mã này chưa được lưu');return}
+    if(out[code])errs.push('Mã '+code+' bị nhập hai lần, lấy dòng sau');
+    if(rest.length!==NQ*4)errs.push('Mã '+code+': có '+rest.length+' ý, đang chấm '+NQ+' câu = '+NQ*4+' ý');
+    // giữ cả các câu vượt số câu đang chấm, để đổi số câu qua lại không mất đáp án
+    const len=Math.min(MAXQ*4,Math.max(NQ*4,Math.ceil(rest.length/4)*4)),k=[];for(let j=0;j<len;j++)k.push(rest[j]==='S'?1:rest[j]==='Đ'||rest[j]==='D'?0:-1);
+    out[code]=k;
+    if(k.slice(0,NQ*4).includes(-1))errs.push('Mã '+code+': câu thiếu đáp án sẽ chưa được chấm');
+  });
+  return {out,errs};
+}
+const keyStr=(k,q)=>k.slice(q*4,q*4+4).map(i=>i>=0?L[i]:'?').join('');
+const keysToText=m=>Object.keys(m).sort().map(c=>c+' '+qList(m[c].length/4).map(q=>keyStr(m[c],q)).join(' ')).join('\n');
+$('#numQ').innerHTML=qList(MAXQ).map(i=>'<option value="'+(i+1)+'">'+(i+1)+' câu</option>').join('');
+function setNumQ(n){NQ=cfg.numQ=n;$('#numQ').value=n;store.set('ds.cfg',cfg);Object.values(keys).forEach(k=>{while(k.length<n*4)k.push(-1)})}
+$('#numQ').onchange=e=>{
+  setNumQ(+e.target.value);saveKeys();renderKeyCards();renderPending();
+  const short=results.filter(p=>p.read.length<NQ*4).length;
+  $('#numMsg').innerHTML='<div class="msg'+(short?' warn':'')+'">Chấm '+NQ+' câu Đúng/Sai, tối đa '+fmt(maxScore())+' điểm.'+(short?' '+short+' bài đã chấm trước đó chỉ đọc ít câu hơn, cần chọn lại ảnh các bài này.':'')+'</div>';
+};
+function loadKeys(showMsg){
+  $('#numQ').value=NQ;  $('#keys').value=cfg.keysText;cfg.scale.forEach((v,i)=>$('#sc'+(i+1)).value=fmt(v));
+  const r=parseKeys(cfg.keysText);keys=r.out;renderKeyCards();
+  if(showMsg)$('#textMsg').innerHTML=(r.errs.length?'<div class="msg warn">'+r.errs.map(esc).join('<br>')+'</div>':'')+'<div class="msg">Đã lưu '+Object.keys(keys).length+' mã đề.</div>';
+}
+function saveKeys(){cfg.keysText=keysToText(keys);store.set('ds.cfg',cfg);$('#keys').value=cfg.keysText;$('#msg').innerHTML='';regradeAll()}
+
+// Bảng nhập đáp án, dùng chung cho "đang dùng" và "vừa đọc được". items: [{code, vals:[4 ý mỗi câu]}]
+function keyEditor(box,items,opt){
+  const count=it=>it.vals.slice(0,NQ*4).filter(v=>v<0).length;
+  box.innerHTML=items.map((it,n)=>{const miss=count(it);
+    return '<div class="kt'+(miss?' miss':'')+'"><header>'+(opt.editCode?'<label for="kcode'+n+'" style="margin:0">Mã đề</label><input id="kcode'+n+'" data-code="'+n+'" inputmode="numeric" value="'+esc(it.code)+'" placeholder="?">':'Mã đề '+esc(it.code))+'<small>'+(miss?'còn '+miss+' ô trống':'')+'</small><button class="x" data-rm="'+n+'" aria-label="Xóa mã đề '+esc(it.code)+'">×</button></header><table><thead><tr><th>Câu</th>'+[...Y].map(y=>'<th>Ý '+y.toUpperCase()+'</th>').join('')+'</tr></thead><tbody>'+
+    qList().map(q=>'<tr><td>Câu '+(q+1)+'</td>'+[0,1,2,3].map(y=>{const i=q*4+y;return '<td><button class="kc" data-n="'+n+'" data-i="'+i+'"></button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'}).join('');
+  const cells=[...box.querySelectorAll('.kc')];
+  const paint=b=>{const it=items[+b.dataset.n],i=+b.dataset.i,v=it.vals[i];b.textContent=v<0?'–':L[v];b.className='kc'+(v===0?' d':v===1?' s':'');
+    b.setAttribute('aria-label','Mã '+it.code+' câu '+(Math.floor(i/4)+1)+' ý '+Y[i%4]+': '+(v<0?'chưa có':NAME[v]));
+    const card=b.closest('.kt'),miss=count(it);card.classList.toggle('miss',miss>0);card.querySelector('small').textContent=miss?'còn '+miss+' ô trống':''};
+  const put=(b,v)=>{items[+b.dataset.n].vals[+b.dataset.i]=v;paint(b);opt.change()};
+  cells.forEach((b,x)=>{paint(b);
+    b.onclick=()=>{const v=items[+b.dataset.n].vals[+b.dataset.i];put(b,v<0?0:v===0?1:-1)};
+    b.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+      const v=k==='đ'||k==='d'||e.code==='KeyD'?0:k==='s'||e.code==='KeyS'?1:null,go=d=>{const t=cells[x+d];if(t)t.focus()};
+      if(v!=null){e.preventDefault();put(b,v);go(1)}
+      else if(k==='backspace'||k==='delete'){e.preventDefault();put(b,-1);if(k==='backspace')go(-1)}
+      else{const d={arrowright:1,arrowleft:-1,arrowdown:4,arrowup:-4}[k];if(d){e.preventDefault();go(d)}}};
+  });
+  box.querySelectorAll('[data-code]').forEach(i=>i.onchange=()=>{items[+i.dataset.code].code=i.value.trim();opt.change()});
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>opt.remove(+b.dataset.rm));
+}
+function renderKeyCards(){
+  const codes=Object.keys(keys).sort();
+  if(!codes.length){$('#keyCards').innerHTML='<div class="empty">Chưa có mã đề nào. Nhập từ file, chụp ảnh, hoặc thêm mã đề bên dưới.</div>';return}
+  keyEditor($('#keyCards'),codes.map(c=>({code:c,vals:keys[c]})),{change:saveKeys,remove:n=>ask('Xóa đáp án mã đề '+codes[n]+'?',()=>{delete keys[codes[n]];saveKeys();renderKeyCards()})});
+}
+$('#bAdd').onclick=()=>{
+  const v=$('#newCode').value.trim(),c=v.padStart(3,'0');
+  if(!/^\d{1,4}$/.test(v)||keys[c]){$('#addMsg').innerHTML='<div class="msg warn">'+(keys[c]?'Mã đề '+c+' đã có trong bảng.':'Mã đề gồm 1 đến 4 chữ số.')+'</div>';return}
+  $('#addMsg').innerHTML='';$('#newCode').value='';keys[c]=Array(NQ*4).fill(-1);saveKeys();renderKeyCards();
+  $('.kc[data-n="'+Object.keys(keys).sort().indexOf(c)+'"]').focus();
+};
+$('#newCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bAdd').click()}};
+
+// Đáp án vừa đọc từ file/ảnh: cho xem và sửa trước, chỉ thay đáp án đang dùng khi bấm nút
+let pend=null;
+function renderPending(){
+  if(!pend||!pend.length){pend=null;$('#pending').innerHTML='';return}
+  $('#pending').innerHTML='<div class="pick"><h3>Đáp án vừa đọc được</h3><p>So với bản gốc, chạm vào ô sai để sửa.</p><div class="keys" id="pendCards"></div><div id="pendMsg"></div><div class="bar" style="margin-bottom:0"><button class="btn red" id="bUse">Dùng đáp án này</button><button class="btn ghost" id="bDrop">Bỏ</button></div></div>';
+  const warn=()=>{const same=(a,b)=>a.slice(0,NQ*4).join()===b.slice(0,NQ*4).join();const rep=pend.map(p=>p.code.padStart(3,'0')).filter((c,i)=>keys[c]&&!same(keys[c],pend[i].vals));$('#pendMsg').innerHTML=rep.length?'<div class="msg warn" style="margin:0">Sẽ thay đáp án khác đang dùng của mã '+esc(rep.join(', '))+'.</div>':''};
+  keyEditor($('#pendCards'),pend,{editCode:true,change:warn,remove:n=>{pend.splice(n,1);renderPending()}});warn();
+  $('#bDrop').onclick=()=>{pend=null;renderPending();$('#keyMsg').innerHTML=''};
+  $('#bUse').onclick=()=>{
+    const cs=pend.map(p=>/^\d{1,4}$/.test(p.code)?p.code.padStart(3,'0'):'');
+    if(cs.includes('')||new Set(cs).size<cs.length){$('#pendMsg').innerHTML='<div class="msg err" style="margin:0">'+(cs.includes('')?'Còn bảng chưa có mã đề. Hãy điền mã đề hoặc bấm × để bỏ bảng đó.':'Có hai bảng trùng mã đề.')+'</div>';return}
+    pend.forEach((p,i)=>keys[cs[i]]=p.vals);const n=pend.length,miss=pend.filter(p=>p.vals.slice(0,NQ*4).includes(-1)).length;pend=null;renderPending();saveKeys();renderKeyCards();
+    $('#keyMsg').innerHTML='<div class="msg'+(miss?' warn':'')+'">Đã lưu đáp án '+n+' mã đề.'+(miss?' '+miss+' mã còn ô trống, câu có ô trống sẽ chưa được chấm.':'')+'</div>';
+  };
+}
+function setPending(list,nums,from){
+  const n=Math.min(MAXQ,Math.max(...list.map(b=>Math.ceil(b.vals.length/4)))),old=NQ;
+  if(n!==NQ){setNumQ(n);saveKeys();renderKeyCards()}
+  pend=list.map(b=>({code:b.code||'',vals:Array.from({length:NQ*4},(_,i)=>b.vals[i]==='Đ'?0:b.vals[i]==='S'?1:-1)}));
+  $('#keyMsg').innerHTML='<div class="msg">Đã đọc '+pend.length+' mã đề từ '+from+'.'+(nums&&nums[0]!==1?' Câu '+nums.join(', ')+' trong đáp án là Câu '+nums.map((_,i)=>i+1).join(', ')+' trên phiếu.':'')+(NQ!==old?' <b>Đã đổi số câu Đúng/Sai từ '+old+' thành '+NQ+'</b> theo đáp án này.':'')+'</div>';
+  $('#numMsg').innerHTML='';renderPending();
+}function regradeAll(){results.forEach(grade);saveAll();renderResults();if(cur)renderCur()}
+$('#bSaveKeys').onclick=()=>{cfg.keysText=$('#keys').value;store.set('ds.cfg',cfg);loadKeys(true);$('#msg').innerHTML='';regradeAll()};
+$('#bSaveScale').onclick=()=>{
+  const v=[1,2,3,4].map(i=>num($('#sc'+i).value));
+  if(v.some(x=>x==null)||v.some((x,i)=>i&&x<v[i-1])){$('#scaleMsg').innerHTML='<div class="msg err">Điểm phải là số và không giảm dần khi đúng nhiều ý hơn. Chưa lưu.</div>';return}
+  cfg.scale=v;store.set('ds.cfg',cfg);$('#scaleMsg').innerHTML='<div class="msg">Đã lưu. Điểm tối đa phần Đúng/Sai: <b>'+fmt(maxScore())+'</b>. Các bài đã chấm được tính lại.</div>';regradeAll();
+};
+
+// ---------- đọc ảnh ----------
+$('#bCam').onclick=()=>$('#fCam').click();
+$('#bPick').onclick=()=>$('#fPick').click();
+$('#fCam').onchange=e=>handleFiles(e.target.files,e.target);
+$('#fPick').onchange=e=>handleFiles(e.target.files,e.target);
+function loadImage(file){
+  return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>res({img,url});img.onerror=()=>rej(new Error('Không mở được ảnh'));img.src=url});
+}
+function scaled(img,max){
+  let src=img,w=img.naturalWidth,h=img.naturalHeight;
+  while(Math.max(w,h)/2>=max){const c=document.createElement('canvas');c.width=Math.round(w/2);c.height=Math.round(h/2);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src=c;w=c.width;h=c.height}
+  const s=Math.min(1,max/Math.max(w,h)),cv=document.createElement('canvas');
+  cv.width=Math.round(w*s);cv.height=Math.round(h*s);
+  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,cv.width,cv.height);
+  return cv;
+}
+async function readFile(file){
+  const {img,url}=await loadImage(file);
+  const W=img.naturalWidth,H=img.naturalHeight;let best=null;
+  for(const max of [1600,1100,2200]){
+    if(max>1600&&Math.max(W,H)<1900)continue;
+    const cv=scaled(img,max),w=cv.width,h=cv.height;
+    const r=OMR.analyze(OMR.toGray(cv.getContext('2d').getImageData(0,0,w,h).data,w*h),w,h,NQ);
+    const clean=r.ok&&!r.answers.some(a=>a.flag)&&!r.made.some(d=>d.choice<0);
+    const q=r.ok?r.markersFound*10-r.answers.filter(a=>a.flag).length-(r.made.some(d=>d.choice<0)?5:0):-1;
+    if(!best||q>best.q)best={r,cv,q};
+    if(clean&&r.markersFound>=18)break;
+  }
+  URL.revokeObjectURL(url);
+  return {r:best.r,cv:best.cv,W,H};
+}
+async function handleFiles(files,input){
+  if(!files||!files.length)return;
+  const list=[...files];input.value='';
+  $('#tab-cham').classList.add('busy');
+  let ok=0,noCode=0,more=0;const fail=[];let lowRes='';
+  for(const [n,f] of list.entries()){
+    $('#msg').innerHTML='<div class="msg">Đang đọc ảnh '+(n+1)+'/'+list.length+'…</div>';
+    await new Promise(r=>setTimeout(r,20));
+    try{
+      const {r,cv,W,H}=await readFile(f);
+      if(Math.max(W,H)<800)lowRes=W+'×'+H;
+      if(!r.ok){fail.push(f.name+' ('+W+'×'+H+'): '+r.error);continue}
+      if(r.questionsSeen>NQ)more=Math.max(more,r.questionsSeen);
+      const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),time:new Date().toLocaleString('vi-VN'),sbd:r.sbdText,made:r.madeText,
+        read:r.answers.map(a=>a.choice),flags:r.answers.map(a=>a.flag),sbdFlag:!r.sbdText||/\?/.test(r.sbdText),madeFlag:/\?/.test(r.madeText),sbdVisible:r.sbdVisible};
+      if(stickyCode&&(p.madeFlag||!keys[p.made])){p.made=stickyCode;p.madeFlag=false;p.autoCode=true}
+      grade(p);results.push(p);cur=p;img={id:p.id,r,cv};ok++;if(p.score==null)noCode++;
+    }catch(e){fail.push(f.name+': '+e.message)}
+  }
+  $('#tab-cham').classList.remove('busy');
+  let m='';
+  if(lowRes)m+='<div class="msg warn">Ảnh nhận được chỉ có '+lowRes+' điểm ảnh, quá nhỏ để đọc chắc chắn. Hãy chụp bằng ứng dụng Camera rồi bấm "Chọn ảnh có sẵn".</div>';
+  if(fail.length)m+='<div class="msg err">'+fail.map(esc).join('<br>')+'</div>';
+  if(more)m+='<div class="msg warn">Phiếu có '+more+' câu Đúng/Sai nhưng đang đặt chấm '+NQ+' câu. Nếu cần chấm hết, sửa số câu ở thẻ Đáp án rồi chọn lại ảnh.</div>';
+  if(list.length>1&&ok)m+='<div class="msg">Đã đọc '+ok+'/'+list.length+' ảnh, xem ở Bảng điểm. Dưới đây là bài cuối.</div>';
+  if(list.length>1&&noCode)m+='<div class="msg warn">'+noCode+' bài chưa có điểm vì chưa rõ mã đề hoặc thiếu đáp án. Vào Bảng điểm để xem.</div>';
+  $('#msg').innerHTML=m;saveAll();
+  if(ok)renderCur();
+}
+
+// ---------- chấm ----------
+function grade(p){
+  const k=keys[p.made],fl=[];
+  p.n=[];p.qs=[];p.score=null;
+  for(let q=0;q<NQ;q++){
+    if(p.read.length<q*4+4){p.n.push(null);p.qs.push(null);fl.push('chưa đọc câu '+(q+1)+', cần chọn lại ảnh');continue}
+    if(!k||k.slice(q*4,q*4+4).includes(-1)){p.n.push(null);p.qs.push(null);if(k)fl.push('câu '+(q+1)+' thiếu đáp án');continue}
+    let n=0;for(let i=q*4;i<q*4+4;i++)if(p.read[i]===k[i])n++;
+    p.n.push(n);p.qs.push(n?cfg.scale[n-1]:0);
+  }
+  if(k&&!p.qs.includes(null))p.score=r2(p.qs.reduce((a,b)=>a+b,0));
+  if(p.sbdFlag)fl.push(p.sbdVisible?'SBD chưa rõ':'ảnh không có SBD');
+  if(p.madeFlag)fl.push(p.sbdVisible?'mã đề chưa rõ':'ảnh không có mã đề');
+  else if(!k)fl.push('chưa có đáp án mã '+p.made);
+  if(p.autoCode)fl.push('dùng mã đề mặc định '+p.made);
+  p.flags.slice(0,NQ*4).forEach((f,i)=>{const at='câu '+(Math.floor(i/4)+1)+Y[i%4];if(f)fl.push(at+' '+f);else if(p.read[i]===-1)fl.push(at+' bỏ trống')});
+  p.note=fl.join('; ');
+}
+const ansStr=p=>qList(Math.min(NQ,p.read.length/4)).map(q=>p.read.slice(q*4,q*4+4).map(c=>c>=0?L[c]:c===-2?'*':'-').join('')).join(' ');
+const commit=()=>{grade(cur);saveAll();renderCur()};
+function setMade(p,v){v=String(v).trim();if(!/^\d{1,4}$/.test(v))return false;p.made=v.padStart(3,'0');p.autoCode=false;p.madeFlag=false;return true}
+
+// ---------- hiện bài đang chấm ----------
+function renderCur(){
+  const p=cur,k=keys[p.made],codes=Object.keys(keys).sort();let h='';
+  if(!k){
+    const unread=p.madeFlag,re=new RegExp('^'+p.made.replace(/\?/g,'.')+'$');
+    const sug=unread&&/\d/.test(p.made)?codes.filter(c=>re.test(c)):[];
+    h+='<div class="pick"><h3>'+(unread?(p.sbdVisible?'Không đọc được mã đề':'Ảnh không có phần mã đề'):'Mã đề '+esc(p.made)+' chưa có đáp án')+'</h3>';
+    h+='<p>'+(unread&&p.sbdVisible?'Máy đọc được: <b>'+esc(p.made)+'</b>. ':'')+(codes.length?'Chọn mã đề đúng hoặc gõ tay:':'Nhập đáp án ở thẻ Đáp án, điểm sẽ tự hiện.')+'</p>';
+    if(codes.length)h+='<div class="chips">'+codes.map(c=>'<button class="chip'+(sug.includes(c)?' sug':'')+'" data-code="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><label class="chk"><input type="checkbox" id="stickyChk"> Dùng mã này cho các bài sau không đọc được mã đề</label>';
+    h+='</div>';
+  }
+  h+='<div class="res"><div><div class="score"><b>'+fmt(p.score)+'</b><span>/ '+fmt(maxScore())+' điểm Đúng/Sai</span></div>';
+  h+='<div class="meta"><div><label for="eSbd">Số báo danh</label><input id="eSbd" value="'+esc(p.sbd)+'" inputmode="numeric"></div><div><label for="eMade">Mã đề</label><input id="eMade" value="'+esc(p.made)+'" inputmode="numeric"></div></div>';
+  if(p.note)h+='<div class="msg warn" style="font-size:14px">Cần xem lại: '+esc(p.note)+'</div>';
+  h+='<p class="note" style="margin-bottom:8px">Nếu máy đọc sai, chạm vào ô học sinh đã tô. Chạm lại lần nữa để bỏ trống.</p><div class="qs">';
+  for(let q=0;q<NQ;q++){
+    h+='<div class="card"><div class="ch"><b>Câu '+(q+1)+'</b><span>'+(p.n[q]==null?'chưa chấm':p.n[q]+'/4 ý · <b>'+fmt(p.qs[q])+' đ</b>')+'</span></div>';
+    if(p.read.length>=q*4+4)for(let y=0;y<4;y++){
+      const i=q*4+y,c=p.read[i],a=k?k[i]:-1;
+      h+='<div class="yr'+(p.flags[i]?' flag':'')+'"><span>'+Y[y]+')</span>'+[0,1].map(o=>{
+        const on=c===o||c===-2,cls=on?(a<0?'sel':c===a?'ok':'bad'):a===o?'key':'';
+        return '<button class="tf '+cls+'" data-i="'+i+'" data-o="'+o+'" aria-pressed="'+on+'">'+NAME[o]+'</button>'}).join('')+'</div>';
+    }
+    h+='</div>';
+  }
+  h+='</div><div class="bar"><button class="btn red" id="bNext">Chụp bài tiếp theo</button></div></div>';
+  h+=img&&img.id===p.id?'<div class="photo"><canvas id="pz"></canvas><div class="legend"><span><i style="background:var(--ok)"></i>đúng</span><span><i style="background:var(--red)"></i>sai</span><span><i style="background:#1f6feb"></i>đáp án đúng</span><span><i style="background:var(--warn)"></i>xem lại</span></div><canvas id="pv"></canvas></div>':'<div class="empty">Ảnh phiếu chỉ xem được ngay sau khi chụp.</div>';
+  $('#out').innerHTML=h+'</div>';
+  if($('#pv'))drawPreview();
+  document.querySelectorAll('.chip[data-code]').forEach(b=>b.onclick=()=>{if($('#stickyChk').checked){stickyCode=b.dataset.code;renderSticky()}setMade(p,b.dataset.code);commit()});
+  $('#eSbd').onchange=e=>{p.sbd=e.target.value.trim();p.sbdFlag=!p.sbd;commit()};
+  $('#eMade').onchange=e=>{setMade(p,e.target.value);commit()};
+  document.querySelectorAll('.tf').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=+b.dataset.o;p.read[i]=p.read[i]===o?-1:o;p.flags[i]='';commit()});
+  $('#bNext').onclick=()=>$('#fCam').click();
+}
+function drawPreview(){
+  const p=cur,cv=$('#pv'),src=img.cv,r=img.r,k=keys[p.made];
+  cv.width=src.width;cv.height=src.height;
+  const x=cv.getContext('2d');x.drawImage(src,0,0);
+  const lw=Math.max(1.5,r.answers[0].cells[0].r/4);x.lineWidth=lw;
+  const ring=(c,col,dash)=>{x.setLineDash(dash?[lw*2,lw*1.5]:[]);x.strokeStyle=col;x.beginPath();x.arc(c.p[0],c.p[1],c.r*1.5,0,7);x.stroke()};
+  r.answers.forEach((a,i)=>{
+    if(i>=NQ*4)return;
+    const c=p.read[i],key=k?k[i]:-1;
+    if(p.flags[i])a.cells.forEach(e=>{if(e.s>0.08&&e.o!==c)ring(e,'#e08a00',true)});
+    if(c>=0)ring(a.cells[c],key<0?'#555':c===key?'#11a35a':'#e0242e');
+    if(key>=0&&c!==key)ring(a.cells[key],'#1f6feb',true);
+  });
+  [...r.sbd,...r.made].forEach(d=>{if(d.choice>=0)ring(d.cells[d.choice],'#1f6feb')});
+  // phóng to riêng Phần II
+  const all=r.answers.flatMap(a=>a.cells),xs=all.map(c=>c.p[0]),ys=all.map(c=>c.p[1]),pad=all[0].r*5.5;
+  const x0=Math.max(0,Math.min(...xs)-pad),y0=Math.max(0,Math.min(...ys)-pad*1.3),x1=Math.min(cv.width,Math.max(...xs)+pad),y1=Math.min(cv.height,Math.max(...ys)+pad*.7);
+  const z=$('#pz'),s=Math.max(1,900/(x1-x0));z.width=Math.round((x1-x0)*s);z.height=Math.round((y1-y0)*s);
+  const zx=z.getContext('2d');zx.imageSmoothingQuality='high';zx.drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,z.width,z.height);
+}
+
+// ---------- bảng điểm ----------
+const head=()=>['STT','SBD','Mã đề',...qList().flatMap(q=>['Câu '+(q+1)+': số ý đúng','Câu '+(q+1)+': điểm']),'Tổng điểm Đúng/Sai','Bài làm','Ghi chú','Thời gian'];
+// Excel kiểu Mỹ hiểu "1,25" là 125, kiểu Việt không hiểu "1.25": ghi số lẻ dạng =125/100 thì máy nào cũng đúng
+const dec=x=>x==null?'':Number.isInteger(x)?x:'='+Math.round(x*100)+'/100';
+const rowVals=(p,i)=>[i+1,p.sbd,p.made,...qList().flatMap(q=>[dec(p.n[q]),dec(p.qs[q])]),dec(p.score),ansStr(p),p.note,p.time];
+// SBD, mã đề giữ số 0 ở đầu; bài làm có thể bắt đầu bằng "-" nên cũng ép thành chữ
+const asText=(v,j)=>(j===1||j===2||j===4+NQ*2)&&v!==''?'="'+String(v).replace(/"/g,'')+'"':null;
+function renderResults(){
+  $('#nRes').textContent=results.length?'('+results.length+')':'';
+  if(!results.length){$('#resTable').innerHTML='<tbody><tr><td>Chưa có bài nào.</td></tr></tbody>';return}
+  const codes=Object.keys(keys).sort();
+  const qc=(p,q)=>p.n[q]==null?'–':p.n[q]+'/4 → '+fmt(p.qs[q]);
+  $('#resTable').innerHTML='<thead><tr><th>STT</th><th>SBD</th><th>Mã đề</th>'+(NQ>3?'<th>Số ý đúng từng câu</th>':qList().map(q=>'<th>Câu '+(q+1)+'</th>').join(''))+'<th>Điểm</th><th>Bài làm</th><th>Ghi chú</th><th></th></tr></thead><tbody>'+
+    results.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(p.sbd||'?')+'</td><td>'+(!keys[p.made]?'<select data-made="'+esc(p.id)+'" aria-label="Chọn mã đề"><option value="">'+esc(p.made)+' – chọn mã</option>'+codes.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select>':esc(p.made))+'</td>'+(NQ>3?'<td>'+qList().map(q=>p.n[q]==null?'–':p.n[q]).join(' · ')+'</td>':qList().map(q=>'<td>'+qc(p,q)+'</td>').join(''))+'<td><b>'+fmt(p.score)+'</b></td><td class="key">'+ansStr(p)+'</td><td style="font-size:13px">'+esc(p.note)+'</td><td><button class="lnk" data-open="'+esc(p.id)+'">Sửa</button><button class="x" data-del="'+esc(p.id)+'" aria-label="Xóa">×</button></td></tr>').join('')+'</tbody>';
+  document.querySelectorAll('select[data-made]').forEach(s=>s.onchange=()=>{const p=results.find(x=>x.id===s.dataset.made);if(p&&setMade(p,s.value)){grade(p);saveAll();renderResults()}});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{cur=results.find(x=>x.id===b.dataset.open);$('#msg').innerHTML='';$('nav [data-tab=cham]').click();scrollTo(0,0)});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>ask('Xóa bài này khỏi bảng điểm?',()=>{results=results.filter(r=>r.id!==b.dataset.del);if(cur&&cur.id===b.dataset.del)clearCur();saveAll();renderResults()}));
+}
+const EMPTY=$('#out').innerHTML;
+function clearCur(){cur=null;img=null;$('#out').innerHTML=EMPTY}
+$('#bCopy').onclick=async()=>{
+  const text=[head().join('\t')].concat(results.map((p,i)=>rowVals(p,i).map((v,j)=>asText(v,j)||String(v).replace(/[\t\n]/g,' ')).join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(text);$('#bangMsg').innerHTML='<div class="msg">Đã sao chép '+results.length+' bài. Mở Excel và dán (Ctrl+V).</div>'}
+  catch(e){$('#bangMsg').innerHTML='<div class="msg warn">Không sao chép tự động được. Chọn toàn bộ ô dưới đây rồi sao chép:</div><textarea readonly>'+esc(text)+'</textarea>'}
+};
+$('#bCsv').onclick=()=>{
+  const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[head().map(cell).join(',')].concat(results.map((p,i)=>rowVals(p,i).map((v,j)=>cell(asText(v,j)||v)).join(','))).join('\r\n');
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.href=u;a.download='bang-diem-dung-sai.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('#bangMsg').innerHTML='<div class="msg">Nếu file không tải về, hãy dùng nút "Sao chép cho Excel".</div>';
+};
+$('#bClear').onclick=()=>{if(results.length)ask('Xóa toàn bộ '+results.length+' bài trong bảng điểm? Không hoàn tác được.',()=>{results=[];clearCur();saveAll();renderResults()})};
+// ---------- làm sạch cho lần chấm sau ----------
+$('#bWipe').onclick=()=>ask('Xóa sạch để chấm lần mới? Sẽ xóa '+results.length+' bài trong bảng điểm, '+Object.keys(keys).length+' mã đề đáp án và ảnh đang xem. Thang điểm được giữ lại. Không hoàn tác được, hãy sao chép bảng điểm ra Excel trước nếu còn cần.',()=>{
+  results=[];keys={};pend=null;stickyCode=null;cfg.keysText='';
+  clearCur();saveAll();store.set('ds.cfg',cfg);loadKeys(false);renderPending();renderSticky();renderResults();
+  ['#keyMsg','#textMsg','#addMsg','#bangMsg','#scaleMsg'].forEach(s=>$(s).innerHTML='');$('#newCode').value='';
+  $('nav [data-tab=dapan]').click();scrollTo(0,0);
+  $('#keyMsg').innerHTML='<div class="msg">Đã xóa sạch. Nhập đáp án cho lần chấm mới.</div>';
+});
+function ask(text,yes){$('#dlgText').textContent=text;$('#dlg').hidden=false;$('#dlgYes').onclick=()=>{$('#dlg').hidden=true;yes()};$('#dlgNo').onclick=()=>$('#dlg').hidden=true}
+
+// ---------- nhập đáp án từ file ----------
+const libs={};
+function loadLib(name,url){return libs[name]||(libs[name]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;s.onload=()=>res(window[name]);s.onerror=()=>{delete libs[name];rej(new Error('Không tải được thư viện đọc file (cần mạng).'))};document.head.appendChild(s)}))}
+$('#bImport').onclick=()=>$('#fKey').click();
+$('#fKey').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#keyMsg').innerHTML='<div class="msg">Đang đọc '+esc(f.name)+'…</div>';
+  try{
+    const name=f.name.toLowerCase();let grid=[];
+    if(/\.(xlsx|xls|csv)$/.test(name)){
+      const X=await loadLib('XLSX','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+      const wb=/\.csv$/.test(name)?X.read(await f.text(),{type:'string'}):X.read(await f.arrayBuffer(),{type:'array'});
+      wb.SheetNames.forEach(n=>{if(/^\s*(m[ãa]\s*(đ[ềe])?|đ[ềe])?\s*\d{3,4}\s*$/i.test(n))grid.push([n.trim()]);grid=grid.concat(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}))});
+    }else if(/\.docx$/.test(name)){
+      const Z=await loadLib('JSZip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+      grid=KeyParse.docxGrid(await (await Z.loadAsync(await f.arrayBuffer())).file('word/document.xml').async('string'));
+    }else if(/\.txt$/.test(name))grid=KeyParse.textGrid(await f.text());
+    else throw new Error('Chỉ hỗ trợ Word (.docx), Excel, CSV hoặc .txt. File .doc: mở bằng Word rồi lưu thành .docx. File PDF: chụp ảnh trang đáp án.');
+    const res=KeyParse.extract(grid),codes=Object.keys(res.keys).sort();
+    if(!codes.length)throw new Error('Không tìm thấy mã đề và đáp án Đ/S trong file. Hãy điền tay vào bảng bên dưới.');
+    setPending(codes.map(c=>({code:c,vals:res.keys[c]})),res.nums,f.name);
+  }catch(err){$('#keyMsg').innerHTML='<div class="msg err">'+esc(err.message||err)+'</div>'}
+};
+
+// ---------- đọc đáp án từ ảnh (xử lý ngay trong trình duyệt, không gửi ảnh đi đâu) ----------
+let ocrWorker=null;
+function getWorker(){return ocrWorker||(ocrWorker=(async()=>{
+  const T=await loadLib('Tesseract','https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  return T.createWorker('vie')})().catch(e=>{ocrWorker=null;throw e}))}
+function drawTurned(src,w,h,ang){ // vẽ lại ảnh cỡ w x h, xoay thẳng dòng chữ
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.translate(w/2,h/2);x.rotate(-ang);x.drawImage(src,-w/2,-h/2,w,h);x.resetTransform();return c}
+const grayOf=c=>OMR.toGray(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width*c.height);
+async function keysFromImage(f,say){
+  const {img:im,url}=await loadImage(f),base=scaled(im,3200);URL.revokeObjectURL(url);
+  const k=3200/Math.max(base.width,base.height),w=Math.round(base.width*k),h=Math.round(base.height*k);
+  let cv=drawTurned(base,w,h,0),ang=KeyOCR.readTable(grayOf(cv),w,h,195).angle;
+  if(Math.abs(ang)>0.004)cv=drawTurned(base,w,h,ang);
+  const g=grayOf(cv),grids=[];
+  for(const o of [[195],[180],[210],[165],[195,1],[180,1],[215,1]]){grids.push(KeyOCR.readTable(g,w,h,o[0],!!o[1]));await new Promise(r=>setTimeout(r,0))}
+  let res=KeyParse.vote(grids),note='';
+  if(!res||res.list.some(b=>!b.code)){
+    say('Đang đọc mã đề (lần đầu cần tải bộ đọc chữ, có thể mất vài chục giây)…');
+    try{
+      const W=await getWorker();
+      const read=async(c,mode,only)=>{await W.setParameters({tessedit_pageseg_mode:mode,tessedit_char_whitelist:only||''});return (await W.recognize(c)).data};
+      if(!res){const e=KeyParse.extract(KeyParse.textGrid((await read(cv,'3')).text),true),c=Object.keys(e.keys);if(c.length)res={list:c.map(x=>({code:x,vals:e.keys[x]})),nums:e.nums}}
+      else{
+        for(const b of res.list.filter(b=>b.wide)){ // mã đề nằm đầu dòng: cắt riêng ô đó ra đọc
+          const [x0,y0,x1,y1]=b.box,p=(y1-y0)*.35,s=60/(y1-y0),c=document.createElement('canvas');c.width=(x1-x0+2*p)*s+40;c.height=(y1-y0+2*p)*s+40;
+          const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,x0-p,y0-p,x1-x0+2*p,y1-y0+2*p,20,20,c.width-40,c.height-40);
+          const m=(await read(c,'7','0123456789')).text.match(/\d{3,4}/);if(m)b.code=m[0];
+        }
+        const z=1800/3200,sm=drawTurned(cv,Math.round(w*z),Math.round(h*z),0); // chữ cỡ này bộ đọc nhận đúng nhất
+        for(const mode of ['3','6','11'])if(res.list.some(b=>!b.code&&!b.wide))KeyParse.headings(res.list,(await read(sm,mode)).lines.map(l=>({text:l.text,y:(l.bbox.y0+l.bbox.y1)/2/z})));
+      }    }catch(e){note='Không tải được bộ đọc chữ (cần mạng), hãy tự điền mã đề.'}
+  }
+  return {res,note};
+}
+$('#bKeyCam').onclick=()=>$('#fKeyCam').click();
+$('#bKeyPick').onclick=()=>$('#fKeyPick').click();
+$('#fKeyCam').onchange=$('#fKeyPick').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  $('#tab-dapan').classList.add('busy');const list=[],bad=[],notes=new Set();let nums=null;
+  for(const [n,f] of files.entries()){
+    const say=t=>$('#keyMsg').innerHTML='<div class="msg">Ảnh '+(n+1)+'/'+files.length+': '+t+'</div>';
+    say('Đang đọc bảng đáp án…');await new Promise(r=>setTimeout(r,30));
+    try{const {res,note}=await keysFromImage(f,say);if(note)notes.add(note);if(!res)bad.push(f.name);else{nums=nums||res.nums;list.push(...res.list)}}
+    catch(err){bad.push(f.name+' ('+err.message+')')}
+  }
+  $('#tab-dapan').classList.remove('busy');
+  if(list.length)setPending(list,nums,files.length+' ảnh');else $('#keyMsg').innerHTML='';
+  notes.forEach(x=>$('#keyMsg').innerHTML+='<div class="msg warn">'+esc(x)+'</div>');
+  if(bad.length)$('#keyMsg').innerHTML+='<div class="msg err">Không thấy bảng Đ/S trong: '+bad.map(esc).join(', ')+'. Chụp thẳng, gần, đủ sáng, thấy cả dòng "Mã đề", hoặc điền tay vào bảng.</div>';
+};
+loadKeys(false);results.forEach(grade);renderResults();
+if(!Object.keys(keys).length)$('#msg').innerHTML='<div class="msg warn">Chưa có đáp án. Vào thẻ <b>Đáp án</b> để nhập trước khi chấm (vẫn chụp thử được).</div>';
+}
+</script>
+</body>
+</html>
