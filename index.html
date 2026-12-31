@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chấm Đúng / Sai</title>
+<title>Chấm bài 3 phần</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -112,13 +112,24 @@ td select{min-height:40px;padding:6px 8px;font-size:15px}
 .kc:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
 .add{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.add div{width:130px}
+.g1{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+.g1>div{border:1px solid var(--line);border-radius:7px;text-align:center}.g1 small{display:block;font-size:11px;color:var(--mute);padding-top:3px}
+.g1 .kc{min-height:38px;color:var(--ink)}.g1 .kc.e{color:var(--mute)}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.g3 label{margin:0 0 2px}
+.kt h4,.part{margin:14px 0 6px;font-size:14px;color:var(--mute);font-weight:700}.part{font-size:17px;color:var(--ink);display:flex;justify-content:space-between;gap:8px;margin-top:22px}.part span{font-weight:400}
+.kt h4:first-of-type{margin-top:0}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.sum div{background:var(--paper);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}.sum b{display:block;font-size:22px;color:var(--ink)}
+.n3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.n3 .card{padding:8px}.n3 .card.ok{border-color:var(--ok)}.n3 .card.bad{border-color:var(--red)}.n3 .card.flag{box-shadow:0 0 0 2px var(--warn)}
+.n3 input{font-weight:800;font-size:19px}.n3 small{font-size:13px;color:var(--mute)}
+.q1{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}.q1>div{display:grid;grid-template-columns:24px repeat(4,1fr);gap:5px;align-items:center;padding:3px;border-radius:8px}.q1 .flag{box-shadow:0 0 0 2px var(--warn)}
+.zoom{overflow:auto}.zoom canvas{cursor:zoom-in}.zoom.big canvas{width:230%;max-width:none;cursor:zoom-out}
 @media(max-width:400px){.qs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-  <div class="logo"><i></i>Chấm Đúng / Sai</div>
+  <div class="logo"><i></i>Chấm bài 3 phần</div>
   <nav>
     <button data-tab="cham" class="on">Chấm bài</button>
     <button data-tab="dapan">Đáp án</button>
@@ -139,46 +150,46 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
   <div id="out">
     <div class="empty">
       <div class="sheet"><i style="left:6px;top:6px"></i><i style="right:6px;top:6px"></i><i style="left:6px;bottom:6px"></i><i style="right:6px;bottom:6px"></i></div>
-      Chụp thẳng từ trên xuống, phiếu phẳng, đủ sáng. Nên chụp <b>cả trang</b> để máy đọc luôn Số báo danh và Mã đề.<br>Nếu chỉ chụp phần dưới, cần thấy đủ <b>Phần II cùng hai hàng ô vuông đen phía trên và phía dưới nó</b>, rồi chọn mã đề bằng tay.
+      Chụp thẳng từ trên xuống, phiếu phẳng, đủ sáng. Cần thấy <b>cả trang</b>: đủ các ô vuông đen, Số báo danh, Mã đề và cả 3 phần.
     </div>
   </div>
 </section>
 
 <section id="tab-dapan" hidden>
-  <h2>Đáp án Đúng / Sai theo mã đề</h2>
-  <p class="note">Nhập từ file hoặc ảnh có bảng "Câu, Ý A, Ý B, Ý C, Ý D" dưới mỗi mã đề, hoặc chạm vào bảng để điền tay. File có lẫn Phần I, Phần III cũng được, máy chỉ lấy Đ / S.</p>
-  <div class="add"><div><label for="numQ">Số câu Đúng/Sai</label><select id="numQ"></select></div></div>
-  <div id="numMsg" style="margin-top:10px"></div>
+  <h2>Đáp án theo mã đề</h2>
+  <p class="note">Nhập một lần cả 3 phần từ file Word, Excel hoặc ảnh chụp trang đáp án. Số câu tự nhận theo đáp án.</p>
   <div class="bar"><button class="btn red" id="bImport">Nhập từ file</button><button class="btn ghost" id="bKeyCam">Chụp đáp án</button><button class="btn ghost" id="bKeyPick">Chọn ảnh đáp án</button></div>
   <input type="file" id="fKey" accept=".docx,.xlsx,.xls,.csv,.txt">
   <input type="file" id="fKeyCam" accept="image/*" capture="environment">
   <input type="file" id="fKeyPick" accept="image/*" multiple>
   <div id="keyMsg"></div>
   <div id="pending"></div>
+  <h3 class="sub">Số câu và thang điểm</h3>
+  <div class="row">
+    <div><label for="n1">Phần I, số câu ABCD</label><select id="n1"></select></div>
+    <div><label for="n2">Phần II, số câu Đúng/Sai</label><select id="n2"></select></div>
+    <div><label for="n3">Phần III, số câu trả lời ngắn</label><select id="n3"></select></div>
+  </div>
+  <div class="row">
+    <div><label for="per1">Phần I, điểm mỗi câu</label><input id="per1" inputmode="decimal"></div>
+    <div><label for="per3">Phần III, điểm mỗi câu</label><input id="per3" inputmode="decimal"></div>
+    <div><label>Tổng điểm (I + II + III)</label><b id="total" style="display:block;padding:10px 0"></b></div>
+  </div>
+  <div class="row">
+    <div><label for="sc1">Phần II, đúng 1 ý</label><input id="sc1" inputmode="decimal"></div>
+    <div><label for="sc2">đúng 2 ý</label><input id="sc2" inputmode="decimal"></div>
+    <div><label for="sc3">đúng 3 ý</label><input id="sc3" inputmode="decimal"></div>
+    <div><label for="sc4">đúng 4 ý</label><input id="sc4" inputmode="decimal"></div>
+  </div>
+  <div id="scaleMsg"></div>
   <h3 class="sub">Bảng đáp án đang dùng</h3>
-  <p class="note">Chạm vào ô để đổi Đ → S → trống. Trên máy tính: bấm phím <b>D</b> hoặc <b>S</b>, con trỏ tự sang ô kế tiếp. Tự lưu ngay khi sửa.</p>
+  <p class="note">Chạm vào ô để đổi đáp án. Trên máy tính: gõ <b>A B C D</b> ở Phần I, <b>D</b> hoặc <b>S</b> ở Phần II, con trỏ tự sang ô kế tiếp. Phần III gõ số, nếu chấp nhận nhiều đáp án thì ngăn bằng dấu chấm phẩy, ví dụ 27;26,8. Tự lưu khi sửa.</p>
   <div class="keys" id="keyCards"></div>
   <div class="add"><div><label for="newCode">Mã đề mới</label><input id="newCode" inputmode="numeric" placeholder="VD: 115"></div><button class="btn ghost" id="bAdd">Thêm mã đề</button></div>
   <div id="addMsg" style="margin-top:10px"></div>
-  <details><summary>Gõ nhanh dạng chữ</summary>
-    <p class="note">Mỗi dòng một mã đề: mã đề, 4 ý Câu 1, 4 ý Câu 2, rồi các câu tiếp theo. Đ hoặc D là Đúng, S là Sai, ? là chưa có.</p>
-    <label for="keys">Đáp án</label>
-    <textarea id="keys" spellcheck="false" autocapitalize="characters" placeholder="111 SSĐS ĐSĐS&#10;112 ĐĐSĐ SSĐĐ"></textarea>
-    <div class="bar"><button class="btn" id="bSaveKeys">Lưu đáp án</button></div>
-    <div id="textMsg"></div>
-  </details>  <h3 class="sub">Thang điểm mỗi câu</h3>
-  <div class="row">
-    <div><label for="sc1">Đúng 1 ý</label><input id="sc1" inputmode="decimal"></div>
-    <div><label for="sc2">Đúng 2 ý</label><input id="sc2" inputmode="decimal"></div>
-    <div><label for="sc3">Đúng 3 ý</label><input id="sc3" inputmode="decimal"></div>
-    <div><label for="sc4">Đúng 4 ý</label><input id="sc4" inputmode="decimal"></div>
-  </div>
-  <div class="bar"><button class="btn" id="bSaveScale">Lưu thang điểm</button></div>
-  <div id="scaleMsg"></div>
 </section>
-
 <section id="tab-bang" hidden>
-  <h2>Bảng điểm Đúng / Sai</h2>
+  <h2>Bảng điểm</h2>
   <p class="note">Lưu trên trình duyệt của máy này. Bấm "Sao chép" rồi dán vào Excel để lưu lâu dài.</p>
   <div class="bar">
     <button class="btn" id="bCopy">Sao chép cho Excel</button>
@@ -193,7 +204,7 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
 <div class="dlg" id="dlg" hidden><div><p id="dlgText"></p><div class="bar"><button class="btn red" id="dlgYes">Xóa</button><button class="btn ghost" id="dlgNo">Hủy</button></div></div></div>
 
 <script>
-// Nhận diện phiếu "PHIẾU TRẢ LỜI TRẮC NGHIỆM" QM 2025 - A4, riêng Phần II (Đúng/Sai). Phần xử lý ảnh dùng chung với bản chấm ABCD.
+// Nhận diện phiếu "PHIẾU TRẢ LỜI TRẮC NGHIỆM" QM 2025 - A4: Phần I (ABCD), Phần II (Đúng/Sai), Phần III (trả lời ngắn).
 (function (root) {
   'use strict';
 
@@ -205,8 +216,12 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
     p2: [[0, 770], [252, 770], [502, 769], [0, 980], [167, 979], [252, 978], [335, 977], [500, 976], [667, 975]],
     other: [[0, 438], [253, 438], [502, 438], [1004, 433], [168, 1396], [334, 1394], [497, 1392], [662, 1391]]
   };
-  // Phần II, đơn vị theo khung 4 ô vuông quanh bảng: Câu 1 Đúng, Câu 1 Sai, Câu 2 Đúng, Câu 2 Sai
-  var P2_U = [0.228, 0.4385, 0.652, 0.862], P2_V0 = 0.470, P2_DV = 0.117, P2_RU = 0.030, P2_RV = 0.036;
+  // Vị trí ô tô (tọa độ chuẩn), sai lệch giữa 4 phiếu thật dưới 1 đơn vị. RB: bán kính ô
+  var RB = 8, ROWX = [0, 253, 502, 752, 1003];
+  var P1_X = [59, 111.8, 164.7, 217.8], P1_Y = 506.3, P1_DY = 24.27;
+  var P2_X = [57.5, 110.5, 164.3, 217.3], P2_Y = 868, P2_DY = 24.4;
+  var P3_X = 59.7, P3_DX = 24.3, P3_Y = 1134.7, P3_DY = 23.9;
+  var P3T = [0, 167, 335, 500, 667, 834, 1001], P3B = [[0, 1400], [168, 1396], [334, 1394], [497, 1392], [662, 1391], [829, 1389], [995, 1388]];
   var DIGIT_K = 0.9; // ô số nhỏ, hay bị tô nhạt ở giữa: lấy mẫu gần hết vòng tròn (viền in giống nhau ở mọi ô nên không ảnh hưởng)
   var SB_U0 = 0.165, SB_DU = 0.1185, MD_U0 = 1.165, SB_V0 = 0.100, SB_DV = 0.0877;
   var SB_RU = 0.036, SB_RV = 0.022;
@@ -404,8 +419,7 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
     };
   }
 
-  function analyze(gray, w, h, nq) { // nq: số câu Đúng/Sai cần đọc (1-8)
-    nq = nq || 2;
+  function analyze(gray, w, h, want) { // want: { n1, n2, n3 } số câu cần đọc ở Phần I (0-40), II (0-8), III (0-6)
     var win = Math.max(15, Math.round(Math.max(w, h) / 22)) | 1;
     var bin = adaptiveBinary(gray, w, h, win, 12);
     var squares = components(bin, w, h).filter(squareLike);
@@ -440,21 +454,10 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
     var ps = [], pd = [];
     LAYOUT.p2.forEach(function (m, i) { var f = found[nS + i]; if (f) { ps.push(m); pd.push([f.cx, f.cy]); } });
     var H2 = fitH(ps, pd) || H0;
-    // mỗi bảng gồm 2 câu, nằm giữa hai ô vuông cách nhau khoảng 250; bảng thứ nhất đo từ phiếu thật,
-    // các bảng sau lặp lại cùng khuôn (như các cột của Phần I) và phải qua bước kiểm tra viền ô bên dưới
-    var HX = [0, 252, 502, 752, 1002];
     var fs = [], fd = [];
     all.forEach(function (m, i) { var f = found[i]; if (f && i >= nS) { fs.push(m); fd.push([f.cx, f.cy]); } });
     var HA = fitH(fs, fd) || H2;
-    function corner(k, low) {
-      var known = low ? [3, 5, 7][k] : [0, 1, 2][k], f = known !== undefined ? found[nS + known] : null;
-      if (f) return [f.cx, f.cy];
-      var m = [HX[k], low ? 978 : 770], g = k <= 2 ? H2(m) : HA(m);
-      f = k > 2 ? findMarker(squares, HA, m) : null;
-      return f ? [f.cx, f.cy] : g;
-    }
-    function blockMap(b) { return homography([[0, 0], [1, 0], [1, 1], [0, 1]], [corner(b, false), corner(b + 1, false), corner(b + 1, true), corner(b, true)]); }
-    if (!blockMap(0)) return { ok: false, error: 'Không dựng được khung Phần II. ' + FAIL };
+
     var S = sampler(flatten(gray, w, h), w, h);
     function measure(map, u, v, ru, rv, k) {
       var sum = 0, n = 0; k = k || 0.62; // k: phần bán kính được lấy mẫu
@@ -473,54 +476,90 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
       return cells;
     }
 
-    // ---- Phần II: mỗi câu 4 ý x (Đúng, Sai) ----
-    function ringPoint(map, x, t, k) { return map([x.u + Math.cos(t * Math.PI / 8) * P2_RU * k, x.v + Math.sin(t * Math.PI / 8) * P2_RV * k]); }
-    // số ô có viền tròn in sẵn (hoặc đã tô) trong 8 ô của một câu
-    function countRings(cells, map) {
+    // Mỗi bảng ô tô nằm giữa 4 ô vuông đen. Bản đồ của bảng dựng từ đúng 4 ô đó (tọa độ chuẩn -> ảnh),
+    // nên giấy cong ở chỗ khác không ảnh hưởng. Ô vuông bị che hoặc không in thì suy ra từ các ô còn lại.
+    function anchor(m) {
+      for (var i = nS; i < all.length; i++) if (Math.abs(all[i][0] - m[0]) < 6 && Math.abs(all[i][1] - m[1]) < 6)
+        return found[i] ? { p: [found[i].cx, found[i].cy], ok: true } : { p: (m[1] > 700 && m[1] < 1000 && m[0] < 700 ? H2 : HA)(m), ok: false };
+      var f = findMarker(squares, HA, m);
+      return f ? { p: [f.cx, f.cy], ok: true } : { p: HA(m), ok: false };
+    }
+    function ringPoint(map, x, t, k) { return map([x.u + Math.cos(t * Math.PI / 8) * RB * k, x.v + Math.sin(t * Math.PI / 8) * RB * k]); }
+    // quad: 4 ô vuông (tọa độ chuẩn); cells: các ô tô; trả về bản đồ đã căn khớp với viền ô in sẵn
+    function blockMap(quad, probe) {
+      var an = quad.map(anchor), H = homography(quad, an.map(function (a) { return a.p; }));
+      if (!H || an.every(function (a) { return a.ok; })) return H;
+      var top = null;
+      for (var i = -5; i <= 5; i++) for (var j = -5; j <= 5; j++) {
+        var sum = 0.4 * (i * i + j * j) * probe.length / 8;
+        probe.forEach(function (x) { for (var t = 0; t < 16; t += 2) { var g = ringPoint(H, { u: x.u + i * 2.5, v: x.v + j * 2.5 }, t, 1); sum += S(g[0], g[1]); } });
+        if (!top || sum < top.sum) top = { sum: sum, dx: i * 2.5, dy: j * 2.5 };
+      }
+      return function (p) { return H([p[0] + top.dx, p[1] + top.dy]); };
+    }
+    // ô có viền tròn in sẵn (hoặc đã tô)?
+    function markRings(cells, map) {
       var paper = percentile(cells.map(function (x) {
-        return percentile([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (e) { var g = map([x.u + e[0] * P2_RU * 1.35, x.v + e[1] * P2_RV * 1.35]); return S(g[0], g[1]); }), 0.5);
+        return percentile([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (e) { var g = map([x.u + e[0] * RB * 1.35, x.v + e[1] * RB * 1.35]); return S(g[0], g[1]); }), 0.5);
       }), 0.5);
-      return cells.filter(function (x) {
+      cells.forEach(function (x) {
         var dark = 0;
         for (var t = 0; t < 16; t++) { // mỗi hướng: tìm nét tối nhất quanh bán kính ô
           var m = 255;
           for (var k = 0.75; k <= 1.3; k += 0.11) { var g = ringPoint(map, x, t, k); m = Math.min(m, S(g[0], g[1])); }
           if (m < paper * 0.88) dark++;
         }
-        return dark >= 12;
-      }).length;
+        x.ring = dark >= 12;
+      });
     }
-    function questionCells(q, du, dv) {
-      var cs = [];
-      for (var r = 0; r < 4; r++) for (var o = 0; o < 2; o++) cs.push({ o: o, u: P2_U[q % 2 * 2 + o] + du, v: P2_V0 + r * P2_DV + dv });
-      return cs;
-    }
-    var answers = [], seen = 0, rings = 8;
-    for (var bl = 0; bl < 4; bl++) {
-      var map = blockMap(bl);
+    function rings(cells) { return cells.filter(function (x) { return x.ring; }).length; }
+    var seen = { n1: 0, n2: 0, n3: 0 }, i, j, r, o, q, map, cs, rows;
+
+    // ---- Phần I: cột 10 câu, A B C D ----
+    var p1 = [];
+    for (i = 0; i < 4 && seen.n1 === i * 10; i++) {
+      rows = [];
+      for (r = 0; r < 10; r++) { rows.push([]); for (o = 0; o < 4; o++) rows[r].push({ o: o, u: P1_X[o] + 253 * i - (i ? o * 0.6 : 0), v: P1_Y + r * P1_DY }); }
+      map = blockMap([[ROWX[i], 438], [ROWX[i + 1], 438], [ROWX[i + 1] - 1, 770], [ROWX[i] - (i ? 1 : 0), 770]], rows[0]);
       if (!map) break;
-      var du = 0, dv = 0;
-      if (bl) { // bảng xa các ô vuông hơn: dịch nhẹ cho viền ô khớp nhất
-        var top = null, probe = questionCells(0, 0, 0);
-        for (var i = -5; i <= 5; i++) for (var j = -5; j <= 5; j++) {
-          var sum = 0.4 * (i * i + j * j);
-          probe.forEach(function (x) { for (var t = 0; t < 16; t += 2) { var g = ringPoint(map, { u: x.u + i * 0.01, v: x.v + j * 0.012 }, t, 1); sum += S(g[0], g[1]); } });
-          if (!top || sum < top.sum) top = { sum: sum, du: i * 0.01, dv: j * 0.012 };
-        }
-        du = top.du; dv = top.dv;
-      }
-      var qs = [questionCells(0, du, dv), questionCells(1, du, dv)], n = qs.map(function (c) { return countRings(c, map); });
-      var have = n[0] < 7 ? 0 : n[1] < 7 ? 1 : 2;
-      seen += have;
-      for (var q = 0; q < have; q++) if (bl * 2 + q < nq) rings = Math.min(rings, n[q]);
-      if (have) {
-        var cells = [].concat.apply([], qs.slice(0, have));
-        readCells(cells, map, P2_RU, P2_RV);
-        for (var r = 0; r < have * 4 && answers.length < nq * 4; r++) answers.push(decide(cells.slice(r * 2, r * 2 + 2)));
-      }
-      if (have < 2) break;
+      cs = [].concat.apply([], rows); markRings(cs, map);
+      for (r = 0; r < 10 && rings(rows[r]) >= 3; r++) seen.n1++;
+      if (r) { readCells([].concat.apply([], rows.slice(0, r)), map, RB, RB); for (j = 0; j < r; j++) p1.push(decide(rows[j])); }
     }
-    if (seen < nq) return { ok: false, error: seen ? 'Phiếu chỉ thấy ' + seen + ' câu Đúng/Sai, trong khi đang đặt ' + nq + ' câu. Sửa số câu ở thẻ Đáp án, hoặc chụp lại cho rõ cả Phần II.' : 'Không thấy các ô tròn Đúng/Sai của Phần II. Kiểm tra đúng loại phiếu và chụp rõ nét hơn.' };
+    // ---- Phần II: bảng 2 câu, mỗi câu 4 ý x (Đúng, Sai) ----
+    var p2 = [];
+    for (i = 0; i < 4 && seen.n2 === i * 2; i++) {
+      var qs = [[], []];
+      for (q = 0; q < 2; q++) for (r = 0; r < 4; r++) for (o = 0; o < 2; o++) qs[q].push({ o: o, u: P2_X[q * 2 + o] + 250.5 * i, v: P2_Y + r * P2_DY });
+      map = blockMap([[ROWX[i], 770], [ROWX[i + 1], 770], [ROWX[i + 1], 978], [ROWX[i], i ? 978 : 980]], qs[0]);
+      if (!map) break;
+      markRings(qs[0].concat(qs[1]), map);
+      j = rings(qs[0]) < 7 ? 0 : rings(qs[1]) < 7 ? 1 : 2;
+      seen.n2 += j;
+      if (j) { cs = [].concat.apply([], qs.slice(0, j)); readCells(cs, map, RB, RB); for (r = 0; r < j * 4; r++) p2.push(decide(cs.slice(r * 2, r * 2 + 2))); }
+    }
+    // ---- Phần III: mỗi câu 4 cột; hàng "-" chỉ ở cột 1, hàng "," ở cột 2 và 3, rồi 0-9 ----
+    var p3 = [];
+    for (i = 0; i < 6 && seen.n3 === i; i++) {
+      var cols = [[], [], [], []], y0 = P3_Y - i * 1.1;
+      for (j = 0; j < 4; j++) {
+        var x = P3_X + 166 * i + j * P3_DX;
+        if (j === 0) cols[j].push({ o: '-', u: x, v: y0 - 46.8 });
+        if (j === 1 || j === 2) cols[j].push({ o: ',', u: x, v: y0 - 23.8 });
+        for (r = 0; r < 10; r++) cols[j].push({ o: String(r), u: x, v: y0 + r * P3_DY });
+      }
+      map = blockMap([[P3T[i], 980 - i * 1.25], [P3T[i + 1], 980 - (i + 1) * 1.25], P3B[i + 1], P3B[i]], cols[0].concat(cols[3]));
+      if (!map) break;
+      cs = [].concat.apply([], cols); markRings(cs, map);
+      if (rings(cs) < 38) break;
+      seen.n3++;
+      readCells(cs, map, RB, RB);
+      p3.push(numberOf(cols.map(decide)));
+    }
+    if (!seen.n2 && !seen.n1) return { ok: false, error: 'Không thấy các ô tròn của phiếu. Kiểm tra đúng loại phiếu và chụp rõ nét hơn.' };
+    var lack = [['n1', 'Phần I'], ['n2', 'Phần II'], ['n3', 'Phần III']].filter(function (e) { return seen[e[0]] < want[e[0]]; });
+    if (lack.length) return { ok: false, error: lack.map(function (e) { return e[1] + ' chỉ thấy ' + seen[e[0]] + '/' + want[e[0]] + ' câu'; }).join(', ') + '. Chụp lại cho thấy rõ cả trang, hoặc sửa số câu ở thẻ Đáp án.' };
+    p1 = p1.slice(0, want.n1); p2 = p2.slice(0, want.n2 * 4); p3 = p3.slice(0, want.n3);
     // ---- SBD & mã đề ----
     var sbdOk = uniq(found.slice(0, 4)) >= 3;
     var sb = LAYOUT.sbd.map(function (m, i) { return found[i] ? [found[i].cx, found[i].cy] : H0(m); });
@@ -552,12 +591,22 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
     var used = sbd.slice();
     while (sbdOk && used.length && used[used.length - 1].choice === -1 && !used[used.length - 1].flag) used.pop();
     return {
-      ok: true, markersFound: best.n, rings: rings, questionsSeen: seen, sbdVisible: sbdOk, corners: best.corners,
-      answers: answers,     // nq x 4 ý: choice 0 = Đúng, 1 = Sai, -1 = trống, -2 = tô cả hai
+      ok: true, markersFound: best.n, sbdVisible: sbdOk, corners: best.corners, seen: seen,
+      p1: p1,   // {choice: 0-3 = A-D, -1 trống, -2 tô nhiều ô, flag, cells}
+      p2: p2,   // 4 ý mỗi câu: choice 0 = Đúng, 1 = Sai, -1, -2
+      p3: p3,   // {text: '30,4', flag, cols}
       sbd: sbd, made: made,
       sbdText: sbdOk ? used.map(digitChar).join('') : '',
       madeText: made.map(digitChar).join('')
     };
+  }
+  // 4 cột -> chuỗi số. '_' = trống ở giữa, '*' = tô nhiều ô
+  function numberOf(cols) {
+    var s = cols.map(function (c) { return c.choice === -1 ? '_' : c.choice === -2 ? '*' : c.choice; }).join('').replace(/^_+|_+$/g, ''), fl = [];
+    cols.forEach(function (c, i) { if (c.flag) fl.push('cột ' + (i + 1) + ' ' + c.flag); });
+    if (s.indexOf('_') >= 0) fl.push('trống ở giữa');
+    if (s && s.indexOf('*') < 0 && s.indexOf('_') < 0 && !/^-?\d+(,\d+)?$/.test(s)) fl.push('không thành số');
+    return { text: s, flag: fl.join(', '), cols: cols };
   }
   function digitChar(d) { return d.choice >= 0 ? String(d.choice) : '?'; }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -647,7 +696,7 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OMR = api;
 })(this);
 
-// Đọc đáp án Đúng/Sai từ bảng Excel/Word hoặc văn bản.
+// Đọc đáp án 3 phần từ bảng Excel/Word hoặc văn bản.
 // extract(grid) -> { keys: { '111': ['Đ','S',...4 ý mỗi câu, tối đa 8 câu] } }   ('' = thiếu)
 (function (root) {
   'use strict';
@@ -802,27 +851,259 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
     rows.forEach(function (r) {
       if (r.vals.length >= 8) { list.push({ code: '', y: r.y, h: r.h, wide: true, box: r.box, vals: r.vals }); prev = null; return; }
       var q = place(r), b = list[list.length - 1];
-      if (!prev || r.y - prev.y > 6 * r.h || (q >= 0 && q <= lastQ) || lastQ >= 7) { b = { code: '', y: r.y, h: r.h, vals: [] }; list.push(b); lastQ = -1; }
+      if (!prev || r.y - prev.y > 6 * r.h || (q >= 0 && q <= lastQ) || lastQ >= 7) { b = { code: '', y: r.y, h: r.h, box: r.box, vals: [] }; list.push(b); lastQ = -1; }
       if (q < 0) q = lastQ + 1;
       for (var y = 0; y < 4; y++) b.vals[q * 4 + y] = r.vals[y];
-      lastQ = q; prev = r;
+      lastQ = q; prev = r; b.last = r.y;
     });
     list.forEach(function (b) { b.vals = Array.from(b.vals, function (x) { return x || ''; }); });
     return { list: list, nums: nums };
-  }  // lines: [{ text, y }] do bộ đọc chữ trả về; mỗi khối lấy tiêu đề mã đề gần nhất phía trên nó
-  function headings(list, lines) {
+  }  // lines: [{ text, y }] do bộ đọc chữ trả về -> các dòng tiêu đề "Mã đề 111"
+  function headings(lines) {
     var hs = [];
     lines.forEach(function (l) {
       var s = norm(l.text).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Đ/g, 'D');
       var m = s.match(/(?:^|\s)(?:MA\s*)?(?:D[EÊ]|MA)\s*(?:SO)?\s*[:.\-]?\s*([\dIL!|]{3,4})(?!\s*[,;\d])/);
-      if (m && s.length < 40) { m = m[1].replace(/[IL!|]/g, '1'); hs.push({ code: m, y: l.y }); }
+      if (m && s.length < 40) hs.push({ code: m[1].replace(/[IL!|]/g, '1'), y: l.y });
     });
-    list.forEach(function (b, i) {
-      if (b.code || b.wide) return;
-      var from = i ? list[i - 1].y : -Infinity, best = null;
-      hs.forEach(function (h) { if (h.y > from && h.y < b.y && (!best || h.y > best.y)) best = h; });
-      if (best) b.code = best.code;
+    return hs;
+  }
+  // ---------- cả 3 phần ----------
+  var UNIT = /\s*(?:°\s*C|%|‰|KM|CM|MM|M|H|GIỜ|KG|G)\.?$/;
+  function numIn(c) { // "3000", "3 000", "30,4", "-5", "27°C" -> chuỗi như tô trên phiếu
+    var s = up(c).replace(/[−–]/g, '-').replace(UNIT, '').trim();
+    if (/^-?\d{1,3}(?:[ .]\d{3})+$/.test(s)) s = s.replace(/[ .]/g, '');
+    s = s.replace('.', ',');
+    return /^-?\d+(?:,\d+)?$/.test(s) ? s : null;
+  }
+  function letterIn(c) { var m = up(c).match(/^\(?([ABCD])[).]?$/); return m ? m[1] : null; }
+  function qnum(c) { var m = up(c).match(/^(?:CÂU|CAU)?\s*(\d{1,2})\s*[.:)]?$/); return m ? +m[1] : null; }
+  // -> { list: [{ code, a: ['A',...], b: ['Đ',... 4 ý mỗi câu], c: ['3000',...] }], n1, n2, n3, first: [câu đầu của phần II, III] }
+  function parse3(grid) {
+    grid = grid.map(function (r) { return (r || []).map(norm); });
+    var allowD = !grid.some(function (r) { return r.some(function (c) { return /Đ/.test(valuesIn(c, false).join('')); }); });
+    var out = [], cur = null, sec = 0, hdr = null, cols = null;
+    function open(code) {
+      cur = out.filter(function (x) { return x.code === code; })[0];
+      if (!cur) { cur = { code: code, a: {}, b: {}, c: {} }; out.push(cur); }
+      sec = 0; hdr = null;
+    }
+    function next(o) { var k = Object.keys(o).map(Number); return k.length ? Math.max.apply(null, k) + 1 : 1; }
+    function wide(cells) { // "ACBD... | SSĐS ĐSĐS | 3000 | 8" trên một dòng
+      var a = [], b = [], c = [], st = 0;
+      for (var i = 0; i < cells.length; i++) {
+        var u = up(cells[i]).replace(/[\s,;]/g, ''), v = valuesIn(cells[i], allowD && st > 0), n = numIn(cells[i]);
+        if (st === 0 && /^[ABCD]+$/.test(u)) a = a.concat(u.split(''));
+        else if (st <= 1 && v.length) { st = 1; b = b.concat(v); }
+        else if (n !== null) { st = 2; c.push(n); }
+        else return false;
+      }
+      if (a.length + b.length < 4 || b.length % 4) return false;
+      a.forEach(function (x, i) { cur.a[i + 1] = x; }); c.forEach(function (x, i) { cur.c[i + 1] = x; });
+      for (i = 0; i < b.length; i += 4) cur.b[i / 4 + 1] = b.slice(i, i + 4);
+      return true;
+    }
+    grid.forEach(function (raw) {
+      var cells = raw.filter(function (c) { return c !== ''; });
+      if (!cells.length) return;
+      var text = up(cells.join(' ')), m = text.match(/^(?:PHẦN|PHAN)\s*(III|II|I|[123])(?![A-Z\d])/);
+      if (m) { sec = { I: 1, II: 2, III: 3, 1: 1, 2: 2, 3: 3 }[m[1]]; hdr = null; return; }
+      if (codeOf(cells[0]) && cells.length > 1 && /^[ABCD]{2,}$/.test(up(cells[1]).replace(/[\s,;]/g, ''))) { open(codeOf(cells[0])); if (wide(cells.slice(1))) return; }
+      // mã đề nằm ngang: mỗi cột một mã
+      var at = []; raw.forEach(function (c, j) { var k = codeOf(c); if (k) at.push([j, k]); });
+      if (at.length >= 2 && cells.length - at.length <= 2 && !cells.some(function (c) { return letterIn(c) || valuesIn(c, false).length; })
+          && !(cells.length === at.length + 1 && qnum(cells[0]) !== null)) { cols = at; at.forEach(function (x) { open(x[1]); }); cur = null; return; }
+      if (cols) {
+        var hit = false;
+        cols.forEach(function (x) {
+          var c = raw[x[0]] || '', l = letterIn(c), v = valuesIn(c, allowD && sec === 2), n = numIn(c), k = out.filter(function (y) { return y.code === x[1]; })[0];
+          if (l && !(sec === 2 && l === 'D')) { k.a[next(k.a)] = l; hit = true; }
+          else if (v.length) { k.flat = (k.flat || []).concat(v); hit = true; }
+          else if (n !== null) { k.c[next(k.c)] = n; hit = true; }
+        });
+        if (hit) return;
+      }
+      if (at.length === 1) {
+        var k = cells.map(function (c) { return !!codeOf(c); }).indexOf(true), rest = cells.slice(k + 1);
+        var isHead = (k === 0 && (rest.length !== 1 || !numIn(rest[0]))) || (k === cells.length - 1 && cells.length <= 4 && !cells.slice(0, k).some(function (c) { return /\d/.test(c); }));
+        if (isHead && !(hdr && cells.length >= hdr.length)) {
+          var before = cur, bs = sec, bh = hdr; open(codeOf(cells[k])); cols = null;
+          if (rest.length && !wide(rest)) { // câu văn có nhắc mã đề, không phải tiêu đề khối
+            if (!Object.keys(cur.a).length && !Object.keys(cur.b).length && !/^(?:MÃ|MA|ĐỀ|DE)/.test(text)) { if (out[out.length - 1] === cur) out.pop(); cur = before; sec = bs; hdr = bh; }
+          }
+          return;
+        }
+      }
+      if (!cur) { if (cells.length < 2) return; cur = { code: '', a: {}, b: {}, c: {} }; }
+      var lab = qnum(cells[0]) === null, body = lab ? cells.slice(1) : cells;
+      // dòng trả lời dưới dòng số câu
+      if (hdr && (cells.length === hdr.length || cells.length === hdr.length + 1)) {
+        var vals = cells.slice(-hdr.length), H = hdr;
+        if (vals.every(letterIn) && !(sec === 2)) { vals.forEach(function (c, i) { cur.a[H[i]] = letterIn(c); }); hdr = null; return keep(); }
+        if (vals.every(function (c) { return valuesIn(c, allowD).length === 4; })) { vals.forEach(function (c, i) { cur.b[H[i]] = valuesIn(c, allowD); }); hdr = null; return keep(); }
+        if (vals.every(function (c) { return numIn(c) !== null; }) && sec !== 1) { vals.forEach(function (c, i) { cur.c[H[i]] = numIn(c); }); hdr = null; return keep(); }
+      }
+      var ns = body.map(qnum);
+      if (ns.length >= 2 && ns.every(function (x, i) { return x !== null && (!i || x === ns[i - 1] + 1); }) && (lab || ns.length >= 3)) { hdr = ns; return; }
+      // "1.A 2.B 3.C"
+      var pr = cells.map(function (c) { return up(c).match(/^(?:CÂU\s*)?(\d{1,2})\s*[.:\-)]?\s*([ABCD])$/); });
+      if (pr.every(Boolean) && sec !== 2) { pr.forEach(function (p) { cur.a[+p[1]] = p[2]; }); return keep(); }
+      // "a | Đ | S": mỗi cột một câu
+      var y = up(cells[0]).match(/^(?:Ý\s*)?([A-D])\s*[).]?$/), v1 = cells.slice(1).map(function (c) { return valuesIn(c, allowD); });
+      if (y && v1.length && v1.every(function (v) { return v.length === 1; })) { v1.forEach(function (v, q) { (cur.b[q + 1] = cur.b[q + 1] || ['', '', '', ''])['ABCD'.indexOf(y[1])] = v[0]; }); return keep(); }
+      if (lab) return;
+      var num = qnum(cells[0]), rs = cells.slice(1), v2 = [];
+      if (!rs.length) return;
+      if (rs.every(function (c) { return valuesIn(c, allowD && sec !== 1).length; })) rs.forEach(function (c) { v2 = v2.concat(valuesIn(c, allowD && sec !== 1)); });
+      if (v2.length === 4) { cur.b[num] = v2; return keep(); }
+      // "1 | A | 11 | C": các cặp số câu, đáp án
+      if (cells.length % 2 === 0 && sec !== 2 && cells.every(function (c, i) { return i % 2 ? letterIn(c) : qnum(c) !== null; })) { for (var i = 0; i < cells.length; i += 2) cur.a[qnum(cells[i])] = letterIn(cells[i + 1]); return keep(); }
+      if (sec !== 1 && sec !== 2 && numIn(rs[0]) !== null && (sec === 3 || rs.length === 1)) { cur.c[num] = numIn(rs[0]); return keep(); }
     });
+    function keep() { if (out.indexOf(cur) < 0) out.push(cur); }
+    out.forEach(function (x) { if (x.flat && x.flat.length % 4 === 0) for (var i = 0; i < x.flat.length; i += 4) x.b[i / 4 + 1] = x.flat.slice(i, i + 4); });
+    out = out.filter(function (x) { return Object.keys(x.a).length + Object.keys(x.b).length + Object.keys(x.c).length; });
+    // số câu trong đề (13, 14 / 15-18) -> thứ tự trên phiếu
+    var res = { list: [], first: [] };
+    ['a', 'b', 'c'].forEach(function (p, i) {
+      var ks = []; out.forEach(function (x) { ks = ks.concat(Object.keys(x[p]).map(Number)); });
+      var lo = ks.length ? Math.min.apply(null, ks) : 1, hi = ks.length ? Math.max.apply(null, ks) : 0;
+      res['n' + (i + 1)] = Math.min(hi - lo + 1, [40, 8, 6][i]); res.first.push(lo);
+    });
+    out.forEach(function (x) {
+      var r = { code: x.code, a: [], b: [], c: [] }, i;
+      for (i = 0; i < res.n1; i++) r.a.push(x.a[res.first[0] + i] || '');
+      for (i = 0; i < res.n2; i++) r.b = r.b.concat(x.b[res.first[1] + i] || ['', '', '', '']);
+      for (i = 0; i < res.n3; i++) r.c.push(x.c[res.first[2] + i] || '');
+      res.list.push(r);
+    });
+    return res;
+  }
+
+  // ---------- ảnh đáp án: các dòng Phần I ("Đáp án A C B D ...") và Phần III ("15 | 3000 | ...") ----------
+  function groupByY(items) {
+    var gs = [];
+    items.forEach(function (c) { var g = gs.filter(function (x) { return Math.abs(x[0].y - c.y) < 0.7 * c.h; })[0]; if (g) g.push(c); else gs.push([c]); });
+    return gs.filter(function (g) { return g.length >= 2; }).sort(function (a, b) { return a[0].y - b[0].y; });
+  }
+  function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); return a[a.length >> 1]; }
+  function most(list, need) { // giá trị chiếm đa số, '' nếu không đủ chắc
+    var c = {}, best = '';
+    list.forEach(function (x) { c[x] = (c[x] || 0) + 1; if (!best || c[x] > c[best]) best = x; });
+    return best && c[best] >= 2 && c[best] >= need * list.length ? best : '';
+  }
+  // Mỗi chữ cái được gán câu theo số nằm thẳng cột ở hàng "Câu 1 2 3 ..." ngay phía trên, nên thiếu một chữ không làm lệch các câu sau
+  function letterRows(grids) {
+    var items = [], cx = function (w) { return (w[0] + w[2]) / 2; };
+    grids.forEach(function (g) {
+      g.forEach(function (row) {
+        var L = [];
+        row.forEach(function (t, i) { if (/^[ABCDĐO08]$/.test(t)) L.push({ x: cx(row.words[i]), ch: t.replace(/[ĐO0]/, 'D').replace('8', 'B') }); });
+        if (L.length < 3 || row.length - L.length > 4) return;
+        g.forEach(function (up) {
+          if (up.y >= row.y - 0.8 * row.h || up.y < row.y - 5 * row.h) return;
+          var N = [];
+          up.forEach(function (t, i) { if (/^\d{1,2}$/.test(t)) N.push({ x: cx(up.words[i]), n: +t }); });
+          if (N.length < 3) return;
+          var hits = [];
+          L.forEach(function (p) { N.forEach(function (q) { if (Math.abs(q.x - p.x) < 0.6 * row.h) hits.push({ x: p.x, ch: p.ch, n: q.n }); }); });
+          if (hits.length < 3 || hits.length < 0.6 * L.length) return;
+          // số câu tăng đều theo cột: suy ra số câu của cột đọc sai hoặc mất số
+          var st = median(hits.slice(1).map(function (h, i) { return (h.x - hits[i].x) / Math.max(1, h.n - hits[i].n); }));
+          var x0 = median(hits.map(function (h) { return h.x - h.n * st; }));
+          var got = L.map(function (p) { var n = (p.x - x0) / st; return { n: Math.round(n), ok: Math.abs(n - Math.round(n)) < 0.25, ch: p.ch }; });
+          got = got.filter(function (p) { return p.ok && p.n >= 1 && p.n <= 40; });
+          var lo = Math.min.apply(null, N.map(function (q) { return Math.round((q.x - x0) / st); })), hi = Math.max.apply(null, N.map(function (q) { return Math.round((q.x - x0) / st); }));
+          got = got.filter(function (p) { return p.n >= lo && p.n <= hi; });
+          if (got.length >= 3) items.push({ y: row.y, h: row.h, got: got, hi: Math.min(hi, 40), lo: Math.max(1, lo) });
+        });
+      });
+    });
+    return groupByY(items).map(function (g) {
+      var vals = {}, lo = Math.min.apply(null, g.map(function (i) { return i.lo; })), hi = Math.max.apply(null, g.map(function (i) { return i.hi; }));
+      for (var n = lo; n <= hi; n++) vals[n] = most([].concat.apply([], g.map(function (i) { return i.got.filter(function (p) { return p.n === n; }).map(function (p) { return p.ch; }); })), 0.65);
+      return { t: 1, y: g[0].y, vals: vals };
+    });
+  }
+  // Nới khung chữ ra tới mép thật của con số (bộ đọc có thể bỏ sót chữ số ở đầu hoặc cuối), dừng ở khoảng trắng hoặc đường kẻ bảng
+  function trueBox(gray, W, v, num) {
+    var h = num[3] - num[1], y0 = Math.round(num[1]), y1 = Math.round(num[3]), hi = 0, lo = 255, x, y;
+    for (x = Math.round(v[0]); x < v[2]; x++) for (y = y0; y < y1; y += 2) { var q = gray[y * W + x]; if (q > hi) hi = q; if (q < lo) lo = q; }
+    var cut = lo + (hi - lo) * 0.55;
+    function col(x) { // 0 trắng, 1 có chữ, 2 đường kẻ dọc
+      var n = 0, m = 0, a = Math.round(y0 - 0.25 * h), b = Math.round(y1 + 0.35 * h);
+      for (var y = a; y < b; y++) if (gray[y * W + x] < cut) { m++; if (y >= y0 && y < y1) n++; }
+      return m > 0.9 * (b - a) ? 2 : n ? 1 : 0;
+    }
+    function edge(x, dir) { var last = x, gap = 0; for (x += dir; x > 0 && x < W && gap < 0.4 * h; x += dir) { var c = col(x); if (c === 2) break; if (c) { last = x; gap = 0; } else gap++; } return last; }
+    return [edge(Math.round(v[0]), -1), y0, edge(Math.round(v[2]) - 1, 1) + 1, y1];
+  }
+  // Dấu phẩy là nét duy nhất thò xuống dưới chân các chữ số. Trả về số chữ số đứng trước nó, 0 = không có
+  function commaAt(gray, W, v, num, len) {
+    var h = num[3] - num[1], base = num[3], xs = [], x, y, paper = 0, ink = 255;
+    for (x = v[0]; x < v[2]; x++) for (y = Math.round(num[1]); y < base; y += 2) { var q = gray[y * W + Math.round(x)]; if (q > paper) paper = q; if (q < ink) ink = q; }
+    var cut = ink + (paper - ink) * 0.5;
+    for (x = Math.round(v[0]); x < v[2]; x++) { var n = 0; for (y = Math.round(base + 0.07 * h); y < base + 0.2 * h; y++) if (gray[y * W + x] < cut) n++; if (n) xs.push(x); }
+    if (xs.length < 2 || xs[xs.length - 1] - xs[0] > 0.4 * h) return 0;
+    var k = Math.round(((xs[0] + xs[xs.length - 1]) / 2 - v[0]) / ((v[2] - v[0]) / (len + 0.5)));
+    return k >= 1 && k < len ? k : 0;
+  }
+  // các dòng có số câu thẳng cột với số câu của Phần II; ô giá trị được cắt ra cho bộ đọc chữ
+  function numberRows(grids, anchors, gray, W) {
+    var items = [];
+    grids.forEach(function (g) {
+      g.forEach(function (row) {
+        if (row.length < 2 || !/^[\d?S]{1,2}$/.test(row[0])) return;
+        var w0 = row.words[0], w1 = row.words[1], h = w0[3] - w0[1], x = (w0[0] + w0[2]) / 2;
+        if (w1[0] - w0[2] < h || !anchors.some(function (a) { return row.y > a.last + 1.2 * h && Math.abs((a.box[0] + a.box[2]) / 2 - x) < 1.6 * h; })) return;
+        if (/^[ĐDS]$/.test(row[1]) && /^[ĐDS]$/.test(row[2] || '')) return;
+        items.push({ y: row.y, h: h, w0: w0, w1: w1, n: row[0], v: row[1] });
+      });
+    });
+    return groupByY(items).map(function (g) {
+      // lượt nào rơi mất chữ số ở đầu hoặc cuối thì ô chữ hẹp hơn: bỏ lượt đó
+      var wd = function (c) { return c.w1[2] - c.w1[0]; }, top = Math.max.apply(null, g.map(wd)), full = g.filter(function (c) { return wd(c) > top - 0.3 * c.h; });
+      if (full.length >= 2) g = full;
+      var mid = function (k) { return [0, 1, 2, 3].map(function (i) { return median(g.map(function (c) { return c[k][i]; })); }); };
+      var val = mid('w1'), n = most(g.map(function (c) { return c.n; }).filter(function (x) { return /^\d+$/.test(x); }), 0.6), d = most(g.map(function (c) { return c.v; }).filter(function (x) { return /^\d+$/.test(x); }), 0.6);
+      var b0 = mid('w0'); val = trueBox(gray, W, val, b0);
+      return { t: 3, y: g[0].y, n: +n || 0, digits: d, num: b0, val: val, comma: function (len) { return commaAt(gray, W, val, b0, len); } };
+    });
+  }
+  // t: chuỗi do bộ đọc chữ trả về. Chỉ nhận khi hai bộ đọc không trái nhau và bề rộng khớp số chữ số; không chắc thì trả về '' để người dùng điền
+  function settle(r, t) {
+    var D = r.digits;
+    if (!/^-?\d+(,\d+)?$/.test(t)) t = D; // bộ đọc chữ bỏ trống (hay gặp ở số một chữ số): dùng kết quả đa số, vẫn phải khớp bề rộng
+    var T = t.replace(/\D/g, ''), w = (r.val[2] - r.val[0]) / (r.val[3] - r.val[1]);
+    if (!D || !/^-?\d+(,\d+)?$/.test(t) || (T !== D && T.slice(-D.length) !== D && T.slice(0, D.length) !== D)) return '';
+    if (T.length < D.length) return '';
+    var minus = t[0] === '-', k = T.length > 1 ? r.comma(T.length) : 0, c = t.replace('-', '').indexOf(',');
+    if (k && c > 0 && k !== c) return '';
+    if (c > 0) k = c;
+    var want = 0.755 * T.length - 0.1 + (k ? 0.33 : 0) + (minus ? 0.5 : 0);
+    if (w > want + 0.24 || w < want - 0.45) return '';
+    return (minus ? '-' : '') + (k ? T.slice(0, k) + ',' + T.slice(k) : T);
+  }
+  // xếp các dòng theo thứ tự từ trên xuống thành từng mã đề
+  function assemble(heads, r1, l2, r3, nums) {
+    var ev = heads.map(function (h) { return { t: 0, y: h.y, code: h.code }; }).concat(r1, l2.map(function (b) { return { t: 2, y: b.y, vals: b.vals }; }), r3).sort(function (a, b) { return a.y - b.y; });
+    var out = [], cur = null;
+    ev.forEach(function (e) {
+      if (e.t === 0) { if (cur && !cur.has && cur.code) out.pop(); cur = { code: e.code, a: {}, b: [], c: {}, has: 0 }; out.push(cur); return; }
+      if (e.t === 3 && (!cur || cur.has < 2 || (!e.n && !e.text))) return;
+      if (!cur || (e.t < 3 && cur.has >= 2)) { cur = { code: '', a: {}, b: [], c: {}, has: 0 }; out.push(cur); }
+      cur.has = Math.max(cur.has, e.t);
+      if (e.t === 1) Object.keys(e.vals).forEach(function (n) { cur.a[n] = e.vals[n]; });
+      if (e.t === 2) cur.b = e.vals;
+      if (e.t === 3) cur.c[e.n || (cur.last || (nums ? nums[nums.length - 1] : 0)) + 1] = e.text, cur.last = e.n || (cur.last || (nums ? nums[nums.length - 1] : 0)) + 1;
+    });
+    out = out.filter(function (x) { return x.has; });
+    var ks = []; out.forEach(function (x) { ks = ks.concat(Object.keys(x.c).map(Number)); });
+    var lo = nums && ks.indexOf(nums[nums.length - 1] + 1) >= 0 ? nums[nums.length - 1] + 1 : ks.length ? Math.min.apply(null, ks) : 1;
+    var len = function (k) { return Math.max.apply(null, out.map(function (x) { return x[k].length; }).concat(0)); };
+    var res = { list: [], n1: Math.max.apply(null, [0].concat([].concat.apply([], out.map(function (x) { return Object.keys(x.a).map(Number); })))), n2: Math.min(8, Math.ceil(len('b') / 4)), n3: ks.length ? Math.max(0, Math.min(6, Math.max.apply(null, ks) - lo + 1)) : 0, first: [1, nums ? nums[0] : 1, lo] };
+    out.forEach(function (x) { var a = [], c = [], i; for (i = 0; i < res.n1; i++) a.push(x.a[i + 1] || ''); for (i = 0; i < res.n3; i++) c.push(x.c[lo + i] || ''); res.list.push({ code: x.code, a: a, b: x.b, c: c }); });
+    return res;
   }
 
   // Word .docx document.xml -> grid (tables as cells; paragraphs as tokens)
@@ -853,11 +1134,11 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
   // free text line -> tokens, keeping "Mã đề 101" and "1.A" together
   function tokenize(line) {
     var s = norm(line).replace(/(MÃ\s*ĐỀ|Mã\s*đề|mã\s*đề|MÃ|Mã|ĐỀ|Đề)\s*(?:số)?\s*[:#\-\.]?\s*(\d)/g, function (m, a, d) { return a.replace(/\s+/g, '') + '_' + d; });
-    return s.split(/[\s|\t;,]+/).filter(Boolean).map(function (t) { return t.replace(/^([^\d_]+)_(\d)/, '$1 $2'); });
+    return s.split(/[\s|\t;]+/).filter(Boolean).map(function (t) { return t.replace(/^([^\d_]+)_(\d)/, '$1 $2'); });
   }
   function textGrid(text) { return text.split(/\r?\n/).map(tokenize); }
 
-  var api = { extract: extract, vote: vote, headings: headings, docxGrid: docxGrid, textGrid: textGrid, tokenize: tokenize };
+  var api = { parse3: parse3, vote: vote, headings: headings, letterRows: letterRows, numberRows: numberRows, settle: settle, assemble: assemble, docxGrid: docxGrid, textGrid: textGrid, tokenize: tokenize };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KeyParse = api;
 })(this);
 
@@ -1114,7 +1395,7 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
     var n3 = 0, n4 = 0;
     grid.forEach(function (r) { r.forEach(function (t) { if (/^\d{3}$/.test(t)) n3++; else if (/^\d{4}$/.test(t)) n4++; }); });
     if (n3 >= n4) grid = grid.map(function (r) { return r.map(function (t) { return /^\d{4}$/.test(t) ? t.slice(1) : t; }); });
-    grid.forEach(function (r, i) { r.y = pos[i].y; r.h = pos[i].h; r.gap = pos[i].gap; r.box = pos[i].box; });
+    grid.forEach(function (r, i) { r.y = pos[i].y; r.h = pos[i].h; r.gap = pos[i].gap; r.box = pos[i].box; r.words = lines[i].map(function (w) { return [w.x0, w.y0, w.x1, w.y1]; }); });
     grid.angle = ang;
     return grid;
   }
@@ -1125,28 +1406,32 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
 <script>
 {
 const $=s=>document.querySelector(s);
-const MAXQ=8,L='ĐS',NAME=['Đúng','Sai'],Y='abcd';
+const MAX=[40,8,6],ABCD='ABCD',L='ĐS',NAME=['Đúng','Sai'],Y='abcd',PART=['Phần I','Phần II','Phần III'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-// khóa lưu riêng (ds.*) để không lẫn với bản chấm ABCD khi hai trang chung một địa chỉ
-const cfg=Object.assign({keysText:'',numQ:2,scale:[0.1,0.25,0.5,1]},store.get('ds.cfg',{}));
-let NQ=Math.min(MAXQ,Math.max(1,cfg.numQ|0||2));  // số câu Đúng/Sai đang chấm
-const qList=n=>Array.from({length:n==null?NQ:n},(_,i)=>i);
+// khóa lưu riêng (d3.*) để không lẫn với các trang chấm khác chung địa chỉ
+const cfg=Object.assign({n:[12,2,4],per1:0.25,per3:0.5,scale:[0.1,0.25,0.5,1],keys:{}},store.get('d3.cfg',{}));
+let keys=cfg.keys;                        // mã đề -> {a:[0-3|-1], b:[0 Đúng|1 Sai|-1, 4 ý mỗi câu], c:['3000',...]}
+let results=store.get('d3.results',[]);   // mỗi bài giữ nguyên bài đọc được để chấm lại khi đổi đáp án
+let cur=null,img=null,stickyCode=null;    // bài đang xem; ảnh của bài đó (không lưu)
+const N=i=>cfg.n[i],list=n=>Array.from({length:n},(_,i)=>i);
 const num=v=>{const s=String(v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):null};
 const r2=x=>Math.round(x*100)/100;
 const fmt=x=>x==null||x===''?'–':String(r2(x)).replace('.',',');
-const maxScore=()=>r2(NQ*cfg.scale[3]);
-let keys={};                              // mã đề -> 4 số mỗi câu: 0 Đúng, 1 Sai, -1 chưa có
-let results=store.get('ds.results',[]);   // mỗi bài giữ nguyên bài đọc được để chấm lại khi đổi đáp án
-let cur=null,img=null;                    // bài đang xem; ảnh của bài đó (không lưu)
-let stickyCode=null;
-const saveAll=()=>{if(!store.set('ds.results',results))$('#msg').innerHTML='<div class="msg err">Trình duyệt không lưu được bảng điểm. Hãy sao chép bảng điểm ra Excel trước khi đóng trang.</div>';$('#nRes').textContent=results.length?'('+results.length+')':''};
+const maxOf=i=>r2([N(0)*cfg.per1,N(1)*cfg.scale[3],N(2)*cfg.per3][i]);
+const maxScore=()=>r2(maxOf(0)+maxOf(1)+maxOf(2));
+const isNum=s=>/^-?\d+(,\d+)?$/.test(s),val=s=>parseFloat(s.replace(',','.'));
+const cleanNum=s=>s.replace(/[−–]/g,'-').replace(/\./g,',').replace(/\s/g,'');
+const keyNums=s=>String(s||'').split(';').map(cleanNum).filter(Boolean);
+const keyNumOk=s=>{const k=keyNums(s);return k.length>0&&k.every(isNum)};
+const saveCfg=()=>{cfg.keys=keys;return store.set('d3.cfg',cfg)};
+const saveAll=()=>{if(!store.set('d3.results',results))$('#msg').innerHTML='<div class="msg err">Trình duyệt không lưu được bảng điểm. Hãy sao chép bảng điểm ra Excel trước khi đóng trang.</div>';$('#nRes').textContent=results.length?'('+results.length+')':''};
+const fit=(k,n=cfg.n)=>{while(k.a.length<n[0])k.a.push(-1);while(k.b.length<n[1]*4)k.b.push(-1);while(k.c.length<n[2])k.c.push('');return k};
 
 function renderSticky(){
   $('#sticky').innerHTML=stickyCode?'<div class="msg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Bài không đọc được mã đề sẽ chấm theo mã <b>'+esc(stickyCode)+'</b><button class="btn ghost" id="bUnstick" style="min-height:40px;padding:6px 14px;margin-left:auto">Bỏ</button></div>':'';
   if(stickyCode)$('#bUnstick').onclick=()=>{stickyCode=null;renderSticky()};
 }
-
 // ---------- tabs ----------
 document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
@@ -1155,104 +1440,102 @@ document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='cham'&&cur)renderCur();
 });
 
-// ---------- đáp án ----------
-function parseKeys(text){
-  const out={},errs=[];
-  text.normalize('NFC').split(/\r?\n/).forEach((line,i)=>{
-    const t=line.trim();if(!t)return;
-    const m=t.match(/^(\d{1,4})(?:[\s,;:\-]+(.*))?$/);
-    if(!m){errs.push('Dòng '+(i+1)+': không thấy mã đề ở đầu dòng');return}
-    const code=m[1].padStart(3,'0');
-    const rest=(m[2]||'').toUpperCase().replace(/Ð/g,'Đ').replace(/ĐÚNG/g,'Đ').replace(/SAI/g,'S').replace(/CÂU/g,' ').replace(/(^|[\s,;])[A-D]\s*[).:]/g,'$1').replace(/[\d\s,;:.()\-\/|]/g,'');
-    if(/[^ĐDS?]/.test(rest)){errs.push('Mã '+code+': có ký tự lạ "'+rest.replace(/[ĐDS?]/g,'')+'", chỉ dùng Đ, S hoặc ?. Mã này chưa được lưu');return}
-    if(out[code])errs.push('Mã '+code+' bị nhập hai lần, lấy dòng sau');
-    if(rest.length!==NQ*4)errs.push('Mã '+code+': có '+rest.length+' ý, đang chấm '+NQ+' câu = '+NQ*4+' ý');
-    // giữ cả các câu vượt số câu đang chấm, để đổi số câu qua lại không mất đáp án
-    const len=Math.min(MAXQ*4,Math.max(NQ*4,Math.ceil(rest.length/4)*4)),k=[];for(let j=0;j<len;j++)k.push(rest[j]==='S'?1:rest[j]==='Đ'||rest[j]==='D'?0:-1);
-    out[code]=k;
-    if(k.slice(0,NQ*4).includes(-1))errs.push('Mã '+code+': câu thiếu đáp án sẽ chưa được chấm');
-  });
-  return {out,errs};
+// ---------- số câu, thang điểm ----------
+['n1','n2','n3'].forEach((id,i)=>{
+  $('#'+id).innerHTML=list(MAX[i]+1).map(v=>'<option value="'+v+'">'+(v?v+' câu':'không có')+'</option>').join('');
+  $('#'+id).onchange=e=>{const n=cfg.n.slice();n[i]=+e.target.value;setN(n);saveKeys();renderKeyCards();scaleInfo()};
+});
+function setN(n){cfg.n=n;Object.values(keys).forEach(k=>fit(k));fillCfg()}
+function fillCfg(){
+  cfg.n.forEach((v,i)=>$('#n'+(i+1)).value=v);
+  $('#per1').value=fmt(cfg.per1);$('#per3').value=fmt(cfg.per3);cfg.scale.forEach((v,i)=>$('#sc'+(i+1)).value=fmt(v));
+  $('#total').textContent=fmt(maxOf(0))+' + '+fmt(maxOf(1))+' + '+fmt(maxOf(2))+' = '+fmt(maxScore())+' điểm';
 }
-const keyStr=(k,q)=>k.slice(q*4,q*4+4).map(i=>i>=0?L[i]:'?').join('');
-const keysToText=m=>Object.keys(m).sort().map(c=>c+' '+qList(m[c].length/4).map(q=>keyStr(m[c],q)).join(' ')).join('\n');
-$('#numQ').innerHTML=qList(MAXQ).map(i=>'<option value="'+(i+1)+'">'+(i+1)+' câu</option>').join('');
-function setNumQ(n){NQ=cfg.numQ=n;$('#numQ').value=n;store.set('ds.cfg',cfg);Object.values(keys).forEach(k=>{while(k.length<n*4)k.push(-1)})}
-$('#numQ').onchange=e=>{
-  setNumQ(+e.target.value);saveKeys();renderKeyCards();renderPending();
-  const short=results.filter(p=>p.read.length<NQ*4).length;
-  $('#numMsg').innerHTML='<div class="msg'+(short?' warn':'')+'">Chấm '+NQ+' câu Đúng/Sai, tối đa '+fmt(maxScore())+' điểm.'+(short?' '+short+' bài đã chấm trước đó chỉ đọc ít câu hơn, cần chọn lại ảnh các bài này.':'')+'</div>';
-};
-function loadKeys(showMsg){
-  $('#numQ').value=NQ;  $('#keys').value=cfg.keysText;cfg.scale.forEach((v,i)=>$('#sc'+(i+1)).value=fmt(v));
-  const r=parseKeys(cfg.keysText);keys=r.out;renderKeyCards();
-  if(showMsg)$('#textMsg').innerHTML=(r.errs.length?'<div class="msg warn">'+r.errs.map(esc).join('<br>')+'</div>':'')+'<div class="msg">Đã lưu '+Object.keys(keys).length+' mã đề.</div>';
+function scaleInfo(){
+  const short=results.filter(p=>p.r1.length<N(0)||p.r2.length<N(1)*4||p.r3.length<N(2)).length;
+  $('#scaleMsg').innerHTML='<div class="msg'+(short?' warn':'')+'">Đã lưu, các bài đã chấm được tính lại.'+(short?' '+short+' bài đọc được ít câu hơn, cần chọn lại ảnh các bài này.':'')+'</div>';
 }
-function saveKeys(){cfg.keysText=keysToText(keys);store.set('ds.cfg',cfg);$('#keys').value=cfg.keysText;$('#msg').innerHTML='';regradeAll()}
+['per1','per3','sc1','sc2','sc3','sc4'].forEach(id=>$('#'+id).onchange=()=>{
+  const p1=num($('#per1').value),p3=num($('#per3').value),v=[1,2,3,4].map(i=>num($('#sc'+i).value));
+  if(p1==null||p3==null||v.some(x=>x==null)||v.some((x,i)=>i&&x<v[i-1])){$('#scaleMsg').innerHTML='<div class="msg err">Điểm phải là số, và ở Phần II không giảm khi đúng nhiều ý hơn. Chưa lưu.</div>';return}
+  cfg.per1=p1;cfg.per3=p3;cfg.scale=v;saveCfg();fillCfg();regradeAll();scaleInfo();
+});
 
-// Bảng nhập đáp án, dùng chung cho "đang dùng" và "vừa đọc được". items: [{code, vals:[4 ý mỗi câu]}]
+// ---------- đáp án ----------
+function saveKeys(){const ok=saveCfg();$('#msg').innerHTML='';if(!ok)$('#addMsg').innerHTML='<div class="msg err">Trình duyệt không lưu được đáp án. Đừng đóng trang trước khi chấm xong.</div>';regradeAll()}
+function regradeAll(){results.forEach(grade);saveAll();renderResults();if(cur)renderCur()}
+const missOf=(k,n=cfg.n)=>k.a.slice(0,n[0]).filter(v=>v<0).length+k.b.slice(0,n[1]*4).filter(v=>v<0).length+k.c.slice(0,n[2]).filter(v=>!keyNumOk(v)).length;
+// Bảng nhập đáp án, dùng chung cho "đang dùng" và "vừa đọc được". items: [{code, a, b, c}]
 function keyEditor(box,items,opt){
-  const count=it=>it.vals.slice(0,NQ*4).filter(v=>v<0).length;
-  box.innerHTML=items.map((it,n)=>{const miss=count(it);
-    return '<div class="kt'+(miss?' miss':'')+'"><header>'+(opt.editCode?'<label for="kcode'+n+'" style="margin:0">Mã đề</label><input id="kcode'+n+'" data-code="'+n+'" inputmode="numeric" value="'+esc(it.code)+'" placeholder="?">':'Mã đề '+esc(it.code))+'<small>'+(miss?'còn '+miss+' ô trống':'')+'</small><button class="x" data-rm="'+n+'" aria-label="Xóa mã đề '+esc(it.code)+'">×</button></header><table><thead><tr><th>Câu</th>'+[...Y].map(y=>'<th>Ý '+y.toUpperCase()+'</th>').join('')+'</tr></thead><tbody>'+
-    qList().map(q=>'<tr><td>Câu '+(q+1)+'</td>'+[0,1,2,3].map(y=>{const i=q*4+y;return '<td><button class="kc" data-n="'+n+'" data-i="'+i+'"></button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'}).join('');
+  const size=opt.n||cfg.n,N=i=>size[i];
+  const btn=(n,p,i)=>'<button class="kc" data-n="'+n+'" data-p="'+p+'" data-i="'+i+'"></button>';
+  box.innerHTML=items.map((it,n)=>
+    '<div class="kt"><header>'+(opt.editCode?'<label for="kcode'+n+'" style="margin:0">Mã đề</label><input id="kcode'+n+'" data-code="'+n+'" inputmode="numeric" value="'+esc(it.code)+'" placeholder="?">':'Mã đề '+esc(it.code))+'<small></small><button class="x" data-rm="'+n+'" aria-label="Xóa mã đề '+esc(it.code)+'">×</button></header>'+
+    (N(0)?'<h4>Phần I</h4><div class="g1">'+list(N(0)).map(i=>'<div><small>'+(i+1)+'</small>'+btn(n,'a',i)+'</div>').join('')+'</div>':'')+
+    (N(1)?'<h4>Phần II</h4><table><thead><tr><th>Câu</th>'+[...ABCD].map(y=>'<th>Ý '+y+'</th>').join('')+'</tr></thead><tbody>'+list(N(1)).map(q=>'<tr><td>Câu '+(q+1)+'</td>'+[0,1,2,3].map(y=>'<td>'+btn(n,'b',q*4+y)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'')+
+    (N(2)?'<h4>Phần III</h4><div class="g3">'+list(N(2)).map(i=>'<div><label for="k'+box.id+n+'c'+i+'">Câu '+(i+1)+'</label><input id="k'+box.id+n+'c'+i+'" data-n="'+n+'" data-c="'+i+'" value="'+esc(it.c[i]||'')+'" autocomplete="off"></div>').join('')+'</div>':'')+'</div>').join('');
+  const cards=[...box.querySelectorAll('.kt')];
+  const status=n=>{const m=missOf(items[n],size);cards[n].classList.toggle('miss',m>0);cards[n].querySelector('small:not(.g1 small)').textContent=m?'còn '+m+' ô trống hoặc sai dạng':''};
   const cells=[...box.querySelectorAll('.kc')];
-  const paint=b=>{const it=items[+b.dataset.n],i=+b.dataset.i,v=it.vals[i];b.textContent=v<0?'–':L[v];b.className='kc'+(v===0?' d':v===1?' s':'');
-    b.setAttribute('aria-label','Mã '+it.code+' câu '+(Math.floor(i/4)+1)+' ý '+Y[i%4]+': '+(v<0?'chưa có':NAME[v]));
-    const card=b.closest('.kt'),miss=count(it);card.classList.toggle('miss',miss>0);card.querySelector('small').textContent=miss?'còn '+miss+' ô trống':''};
-  const put=(b,v)=>{items[+b.dataset.n].vals[+b.dataset.i]=v;paint(b);opt.change()};
-  cells.forEach((b,x)=>{paint(b);
-    b.onclick=()=>{const v=items[+b.dataset.n].vals[+b.dataset.i];put(b,v<0?0:v===0?1:-1)};
-    b.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
-      const v=k==='đ'||k==='d'||e.code==='KeyD'?0:k==='s'||e.code==='KeyS'?1:null,go=d=>{const t=cells[x+d];if(t)t.focus()};
+  const paint=b=>{const it=items[+b.dataset.n],p=b.dataset.p,i=+b.dataset.i,v=it[p][i],t=v<0?'–':p==='a'?ABCD[v]:L[v];
+    b.textContent=t;b.className='kc'+(v<0?' e':p==='b'?(v?' s':' d'):'');
+    b.setAttribute('aria-label','Mã '+it.code+(p==='a'?' Phần I câu '+(i+1):' Phần II câu '+(Math.floor(i/4)+1)+' ý '+Y[i%4])+': '+(v<0?'chưa có':t))};
+  const put=(b,v)=>{items[+b.dataset.n][b.dataset.p][+b.dataset.i]=v;paint(b);status(+b.dataset.n);opt.change()};
+  cells.forEach((b,x)=>{paint(b);const isA=b.dataset.p==='a',top=isA?3:1;
+    b.onclick=()=>{const v=items[+b.dataset.n][b.dataset.p][+b.dataset.i];put(b,v>=top?-1:v+1)};
+    b.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),go=d=>{const t=cells[x+d];if(t)t.focus()};
+      const v=isA?({a:0,b:1,c:2,d:3})[k]:k==='đ'||k==='d'||e.code==='KeyD'?0:k==='s'||e.code==='KeyS'?1:null;
       if(v!=null){e.preventDefault();put(b,v);go(1)}
       else if(k==='backspace'||k==='delete'){e.preventDefault();put(b,-1);if(k==='backspace')go(-1)}
-      else{const d={arrowright:1,arrowleft:-1,arrowdown:4,arrowup:-4}[k];if(d){e.preventDefault();go(d)}}};
+      else{const d={arrowright:1,arrowleft:-1,arrowdown:isA?0:4,arrowup:isA?0:-4}[k];if(d){e.preventDefault();go(d)}}};
   });
+  box.querySelectorAll('[data-c]').forEach(i=>{const mark=()=>{const v=i.value.trim();i.style.borderColor=v&&!keyNumOk(v)?'var(--red)':''};mark();
+    i.onchange=()=>{const v=keyNums(i.value).join(';');i.value=v;items[+i.dataset.n].c[+i.dataset.c]=v;mark();status(+i.dataset.n);opt.change()}});
+  cards.forEach((_,n)=>status(n));
   box.querySelectorAll('[data-code]').forEach(i=>i.onchange=()=>{items[+i.dataset.code].code=i.value.trim();opt.change()});
   box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>opt.remove(+b.dataset.rm));
 }
 function renderKeyCards(){
   const codes=Object.keys(keys).sort();
   if(!codes.length){$('#keyCards').innerHTML='<div class="empty">Chưa có mã đề nào. Nhập từ file, chụp ảnh, hoặc thêm mã đề bên dưới.</div>';return}
-  keyEditor($('#keyCards'),codes.map(c=>({code:c,vals:keys[c]})),{change:saveKeys,remove:n=>ask('Xóa đáp án mã đề '+codes[n]+'?',()=>{delete keys[codes[n]];saveKeys();renderKeyCards()})});
+  keyEditor($('#keyCards'),codes.map(c=>Object.assign({code:c},keys[c])),{change:saveKeys,remove:n=>ask('Xóa đáp án mã đề '+codes[n]+'?',()=>{delete keys[codes[n]];saveKeys();renderKeyCards()})});
 }
 $('#bAdd').onclick=()=>{
   const v=$('#newCode').value.trim(),c=v.padStart(3,'0');
   if(!/^\d{1,4}$/.test(v)||keys[c]){$('#addMsg').innerHTML='<div class="msg warn">'+(keys[c]?'Mã đề '+c+' đã có trong bảng.':'Mã đề gồm 1 đến 4 chữ số.')+'</div>';return}
-  $('#addMsg').innerHTML='';$('#newCode').value='';keys[c]=Array(NQ*4).fill(-1);saveKeys();renderKeyCards();
-  $('.kc[data-n="'+Object.keys(keys).sort().indexOf(c)+'"]').focus();
+  $('#addMsg').innerHTML='';$('#newCode').value='';keys[c]=fit({a:[],b:[],c:[]});saveKeys();renderKeyCards();
+  const b=$('#keyCards .kc[data-n="'+Object.keys(keys).sort().indexOf(c)+'"]');if(b)b.focus();
 };
 $('#newCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bAdd').click()}};
 
 // Đáp án vừa đọc từ file/ảnh: cho xem và sửa trước, chỉ thay đáp án đang dùng khi bấm nút
-let pend=null;
+let pend=null,pendN=null; // pendN: số câu của đáp án vừa đọc, chỉ áp dụng khi bấm Dùng
 function renderPending(){
   if(!pend||!pend.length){pend=null;$('#pending').innerHTML='';return}
   $('#pending').innerHTML='<div class="pick"><h3>Đáp án vừa đọc được</h3><p>So với bản gốc, chạm vào ô sai để sửa.</p><div class="keys" id="pendCards"></div><div id="pendMsg"></div><div class="bar" style="margin-bottom:0"><button class="btn red" id="bUse">Dùng đáp án này</button><button class="btn ghost" id="bDrop">Bỏ</button></div></div>';
-  const warn=()=>{const same=(a,b)=>a.slice(0,NQ*4).join()===b.slice(0,NQ*4).join();const rep=pend.map(p=>p.code.padStart(3,'0')).filter((c,i)=>keys[c]&&!same(keys[c],pend[i].vals));$('#pendMsg').innerHTML=rep.length?'<div class="msg warn" style="margin:0">Sẽ thay đáp án khác đang dùng của mã '+esc(rep.join(', '))+'.</div>':''};
-  keyEditor($('#pendCards'),pend,{editCode:true,change:warn,remove:n=>{pend.splice(n,1);renderPending()}});warn();
+  const N=i=>pendN[i],sig=k=>JSON.stringify([k.a.slice(0,N(0)),k.b.slice(0,N(1)*4),k.c.slice(0,N(2))]);
+  const warn=()=>{const rep=pend.filter(p=>{const k=keys[p.code.padStart(3,'0')];return k&&sig(k)!==sig(p)}).map(p=>p.code);$('#pendMsg').innerHTML=rep.length?'<div class="msg warn" style="margin:0">Sẽ thay đáp án khác đang dùng của mã '+esc(rep.join(', '))+'.</div>':''};
+  keyEditor($('#pendCards'),pend,{n:pendN,editCode:true,change:warn,remove:n=>{pend.splice(n,1);renderPending()}});warn();
   $('#bDrop').onclick=()=>{pend=null;renderPending();$('#keyMsg').innerHTML=''};
   $('#bUse').onclick=()=>{
     const cs=pend.map(p=>/^\d{1,4}$/.test(p.code)?p.code.padStart(3,'0'):'');
     if(cs.includes('')||new Set(cs).size<cs.length){$('#pendMsg').innerHTML='<div class="msg err" style="margin:0">'+(cs.includes('')?'Còn bảng chưa có mã đề. Hãy điền mã đề hoặc bấm × để bỏ bảng đó.':'Có hai bảng trùng mã đề.')+'</div>';return}
-    pend.forEach((p,i)=>keys[cs[i]]=p.vals);const n=pend.length,miss=pend.filter(p=>p.vals.slice(0,NQ*4).includes(-1)).length;pend=null;renderPending();saveKeys();renderKeyCards();
-    $('#keyMsg').innerHTML='<div class="msg'+(miss?' warn':'')+'">Đã lưu đáp án '+n+' mã đề.'+(miss?' '+miss+' mã còn ô trống, câu có ô trống sẽ chưa được chấm.':'')+'</div>';
+    const miss=pend.filter(p=>missOf(p,pendN)).length,n=pend.length;setN(pendN);
+    pend.forEach((p,i)=>keys[cs[i]]=fit({a:p.a,b:p.b,c:p.c}));pend=null;renderPending();saveKeys();renderKeyCards();
+    $('#keyMsg').innerHTML='<div class="msg'+(miss?' warn':'')+'">Đã lưu đáp án '+n+' mã đề.'+(miss?' '+miss+' mã còn ô trống, bài thi mã đó sẽ chưa có tổng điểm.':'')+'</div>';
   };
 }
-function setPending(list,nums,from){
-  const n=Math.min(MAXQ,Math.max(...list.map(b=>Math.ceil(b.vals.length/4)))),old=NQ;
-  if(n!==NQ){setNumQ(n);saveKeys();renderKeyCards()}
-  pend=list.map(b=>({code:b.code||'',vals:Array.from({length:NQ*4},(_,i)=>b.vals[i]==='Đ'?0:b.vals[i]==='S'?1:-1)}));
-  $('#keyMsg').innerHTML='<div class="msg">Đã đọc '+pend.length+' mã đề từ '+from+'.'+(nums&&nums[0]!==1?' Câu '+nums.join(', ')+' trong đáp án là Câu '+nums.map((_,i)=>i+1).join(', ')+' trên phiếu.':'')+(NQ!==old?' <b>Đã đổi số câu Đúng/Sai từ '+old+' thành '+NQ+'</b> theo đáp án này.':'')+'</div>';
-  $('#numMsg').innerHTML='';renderPending();
-}function regradeAll(){results.forEach(grade);saveAll();renderResults();if(cur)renderCur()}
-$('#bSaveKeys').onclick=()=>{cfg.keysText=$('#keys').value;store.set('ds.cfg',cfg);loadKeys(true);$('#msg').innerHTML='';regradeAll()};
-$('#bSaveScale').onclick=()=>{
-  const v=[1,2,3,4].map(i=>num($('#sc'+i).value));
-  if(v.some(x=>x==null)||v.some((x,i)=>i&&x<v[i-1])){$('#scaleMsg').innerHTML='<div class="msg err">Điểm phải là số và không giảm dần khi đúng nhiều ý hơn. Chưa lưu.</div>';return}
-  cfg.scale=v;store.set('ds.cfg',cfg);$('#scaleMsg').innerHTML='<div class="msg">Đã lưu. Điểm tối đa phần Đúng/Sai: <b>'+fmt(maxScore())+'</b>. Các bài đã chấm được tính lại.</div>';regradeAll();
-};
+function setPending(res,from){
+  const old=cfg.n.slice(),n=[res.n1,res.n2,res.n3];
+  pend=res.list.map(b=>({code:b.code||'',a:Array.from(b.a,x=>ABCD.indexOf(x||'?')),b:Array.from(b.b,x=>x==='Đ'?0:x==='S'?1:-1),c:Array.from(b.c,x=>x||'')}));
+  pendN=n;pend.forEach(p=>fit(p,n));
+  const none=n.map((v,i)=>v?'':PART[i]).filter(Boolean);
+  $('#keyMsg').innerHTML='<div class="msg">Đã đọc '+pend.length+' mã đề từ '+esc(from)+': Phần I '+n[0]+' câu, Phần II '+n[1]+' câu, Phần III '+n[2]+' câu.'+
+    [1,2].filter(i=>n[i]&&res.first[i]>1).map(i=>' Câu '+res.first[i]+(n[i]>1?'–'+(res.first[i]+n[i]-1):'')+' trong đáp án là Câu 1'+(n[i]>1?'–'+n[i]:'')+' của '+PART[i]+'.').join('')+'</div>'+
+    (none.length?'<div class="msg warn">Không thấy đáp án '+none.join(', ')+'. Nếu đề có phần này, bấm Dùng rồi sửa số câu và điền tay bên dưới.</div>':'')+
+    (old.join()!==n.join()&&(results.length||Object.keys(keys).length)?'<div class="msg warn">Đang chấm '+old.join(' / ')+' câu. Nếu dùng đáp án này, số câu sẽ đổi thành '+n.join(' / ')+' cho mọi mã đề.</div>':'');
+  $('#scaleMsg').innerHTML='';renderPending();
+}
 
 // ---------- đọc ảnh ----------
 $('#bCam').onclick=()=>$('#fCam').click();
@@ -1270,36 +1553,37 @@ function scaled(img,max){
   const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,cv.width,cv.height);
   return cv;
 }
+const allFlags=r=>r.p1.slice(0,N(0)).concat(r.p2.slice(0,N(1)*4),r.p3.slice(0,N(2))).filter(a=>a.flag).length;
 async function readFile(file){
   const {img,url}=await loadImage(file);
   const W=img.naturalWidth,H=img.naturalHeight;let best=null;
   for(const max of [1600,1100,2200]){
     if(max>1600&&Math.max(W,H)<1900)continue;
     const cv=scaled(img,max),w=cv.width,h=cv.height;
-    const r=OMR.analyze(OMR.toGray(cv.getContext('2d').getImageData(0,0,w,h).data,w*h),w,h,NQ);
-    const clean=r.ok&&!r.answers.some(a=>a.flag)&&!r.made.some(d=>d.choice<0);
-    const q=r.ok?r.markersFound*10-r.answers.filter(a=>a.flag).length-(r.made.some(d=>d.choice<0)?5:0):-1;
+    const r=OMR.analyze(OMR.toGray(cv.getContext('2d').getImageData(0,0,w,h).data,w*h),w,h,{n1:N(0),n2:N(1),n3:N(2)});
+    const lost=r.ok&&r.made.some(d=>d.choice<0),q=r.ok?r.markersFound*10-allFlags(r)-(lost?5:0):-1;
     if(!best||q>best.q)best={r,cv,q};
-    if(clean&&r.markersFound>=18)break;
+    if(r.ok&&!lost&&!allFlags(r)&&r.markersFound>=18)break;
   }
   URL.revokeObjectURL(url);
   return {r:best.r,cv:best.cv,W,H};
 }
 async function handleFiles(files,input){
   if(!files||!files.length)return;
-  const list=[...files];input.value='';
+  const fs=[...files];input.value='';
   $('#tab-cham').classList.add('busy');
-  let ok=0,noCode=0,more=0;const fail=[];let lowRes='';
-  for(const [n,f] of list.entries()){
-    $('#msg').innerHTML='<div class="msg">Đang đọc ảnh '+(n+1)+'/'+list.length+'…</div>';
+  let ok=0,noCode=0,lowRes='';const fail=[],more=[0,0,0];
+  for(const [n,f] of fs.entries()){
+    $('#msg').innerHTML='<div class="msg">Đang đọc ảnh '+(n+1)+'/'+fs.length+'…</div>';
     await new Promise(r=>setTimeout(r,20));
     try{
       const {r,cv,W,H}=await readFile(f);
       if(Math.max(W,H)<800)lowRes=W+'×'+H;
       if(!r.ok){fail.push(f.name+' ('+W+'×'+H+'): '+r.error);continue}
-      if(r.questionsSeen>NQ)more=Math.max(more,r.questionsSeen);
+      [r.seen.n1,r.seen.n2,r.seen.n3].forEach((v,i)=>{if(v>N(i))more[i]=Math.max(more[i],v)});
       const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),time:new Date().toLocaleString('vi-VN'),sbd:r.sbdText,made:r.madeText,
-        read:r.answers.map(a=>a.choice),flags:r.answers.map(a=>a.flag),sbdFlag:!r.sbdText||/\?/.test(r.sbdText),madeFlag:/\?/.test(r.madeText),sbdVisible:r.sbdVisible};
+        r1:r.p1.map(a=>a.choice),f1:r.p1.map(a=>a.flag),r2:r.p2.map(a=>a.choice),f2:r.p2.map(a=>a.flag),r3:r.p3.map(a=>a.text),f3:r.p3.map(a=>a.flag),
+        sbdFlag:!r.sbdText||/\?/.test(r.sbdText),madeFlag:/\?/.test(r.madeText),sbdVisible:r.sbdVisible};
       if(stickyCode&&(p.madeFlag||!keys[p.made])){p.made=stickyCode;p.madeFlag=false;p.autoCode=true}
       grade(p);results.push(p);cur=p;img={id:p.id,r,cv};ok++;if(p.score==null)noCode++;
     }catch(e){fail.push(f.name+': '+e.message)}
@@ -1308,32 +1592,43 @@ async function handleFiles(files,input){
   let m='';
   if(lowRes)m+='<div class="msg warn">Ảnh nhận được chỉ có '+lowRes+' điểm ảnh, quá nhỏ để đọc chắc chắn. Hãy chụp bằng ứng dụng Camera rồi bấm "Chọn ảnh có sẵn".</div>';
   if(fail.length)m+='<div class="msg err">'+fail.map(esc).join('<br>')+'</div>';
-  if(more)m+='<div class="msg warn">Phiếu có '+more+' câu Đúng/Sai nhưng đang đặt chấm '+NQ+' câu. Nếu cần chấm hết, sửa số câu ở thẻ Đáp án rồi chọn lại ảnh.</div>';
-  if(list.length>1&&ok)m+='<div class="msg">Đã đọc '+ok+'/'+list.length+' ảnh, xem ở Bảng điểm. Dưới đây là bài cuối.</div>';
-  if(list.length>1&&noCode)m+='<div class="msg warn">'+noCode+' bài chưa có điểm vì chưa rõ mã đề hoặc thiếu đáp án. Vào Bảng điểm để xem.</div>';
+  if(more.some(Boolean)&&Object.keys(keys).length)m+='<div class="msg warn">Phiếu có nhiều câu hơn đáp án: '+more.map((v,i)=>v?PART[i]+' in '+v+' câu, đang chấm '+N(i):'').filter(Boolean).join('; ')+'. Nếu thiếu, sửa số câu ở thẻ Đáp án.</div>';
+  if(fs.length>1&&ok)m+='<div class="msg">Đã đọc '+ok+'/'+fs.length+' ảnh, xem ở Bảng điểm. Dưới đây là bài cuối.</div>';
+  if(fs.length>1&&noCode)m+='<div class="msg warn">'+noCode+' bài chưa có điểm vì chưa rõ mã đề hoặc thiếu đáp án. Vào Bảng điểm để xem.</div>';
   $('#msg').innerHTML=m;saveAll();
   if(ok)renderCur();
 }
 
 // ---------- chấm ----------
+const same3=(t,k)=>isNum(t)&&keyNums(k).some(x=>isNum(x)&&val(x)===val(t));
 function grade(p){
   const k=keys[p.made],fl=[];
-  p.n=[];p.qs=[];p.score=null;
-  for(let q=0;q<NQ;q++){
-    if(p.read.length<q*4+4){p.n.push(null);p.qs.push(null);fl.push('chưa đọc câu '+(q+1)+', cần chọn lại ảnh');continue}
-    if(!k||k.slice(q*4,q*4+4).includes(-1)){p.n.push(null);p.qs.push(null);if(k)fl.push('câu '+(q+1)+' thiếu đáp án');continue}
-    let n=0;for(let i=q*4;i<q*4+4;i++)if(p.read[i]===k[i])n++;
-    p.n.push(n);p.qs.push(n?cfg.scale[n-1]:0);
+  p.ok1=[];p.n2=[];p.ok3=[];p.s=[null,null,null];p.score=null; // ok1/ok3: true/false/null(chưa chấm); n2: số ý đúng
+  const lack=[[p.r1.length,N(0)],[p.r2.length/4,N(1)],[p.r3.length,N(2)]];
+  lack.forEach((x,i)=>{if(x[0]<x[1])fl.push(PART[i]+' chưa đọc đủ câu, cần chọn lại ảnh')});
+  for(let i=0;i<N(0);i++)p.ok1.push(!k||k.a[i]<0||i>=p.r1.length?null:p.r1[i]===k.a[i]);
+  for(let q=0;q<N(1);q++){const a=k?k.b.slice(q*4,q*4+4):[];p.n2.push(!k||a.includes(-1)||p.r2.length<q*4+4?null:a.filter((v,y)=>p.r2[q*4+y]===v).length)}
+  for(let i=0;i<N(2);i++)p.ok3.push(!k||!keyNumOk(k.c[i])||i>=p.r3.length?null:same3(p.r3[i],k.c[i]));
+  if(k){
+    if(!p.ok1.includes(null))p.s[0]=r2(p.ok1.filter(Boolean).length*cfg.per1);
+    if(!p.n2.includes(null))p.s[1]=r2(p.n2.reduce((a,n)=>a+(n?cfg.scale[n-1]:0),0));
+    if(!p.ok3.includes(null))p.s[2]=r2(p.ok3.filter(Boolean).length*cfg.per3);
+    if(!p.s.includes(null))p.score=r2(p.s[0]+p.s[1]+p.s[2]);
+    else if(missOf(k))fl.push('đáp án mã '+p.made+' còn thiếu');
   }
-  if(k&&!p.qs.includes(null))p.score=r2(p.qs.reduce((a,b)=>a+b,0));
   if(p.sbdFlag)fl.push(p.sbdVisible?'SBD chưa rõ':'ảnh không có SBD');
   if(p.madeFlag)fl.push(p.sbdVisible?'mã đề chưa rõ':'ảnh không có mã đề');
   else if(!k)fl.push('chưa có đáp án mã '+p.made);
   if(p.autoCode)fl.push('dùng mã đề mặc định '+p.made);
-  p.flags.slice(0,NQ*4).forEach((f,i)=>{const at='câu '+(Math.floor(i/4)+1)+Y[i%4];if(f)fl.push(at+' '+f);else if(p.read[i]===-1)fl.push(at+' bỏ trống')});
+  const add=(pre,f,blank)=>{if(f)fl.push(pre+' '+f);else if(blank)fl.push(pre+' bỏ trống')};
+  p.r1.slice(0,N(0)).forEach((c,i)=>add('I.'+(i+1),p.f1[i],c===-1));
+  p.r2.slice(0,N(1)*4).forEach((c,i)=>add('II.'+(Math.floor(i/4)+1)+Y[i%4],p.f2[i],c===-1));
+  p.r3.slice(0,N(2)).forEach((c,i)=>add('III.'+(i+1),p.f3[i],c===''));
   p.note=fl.join('; ');
 }
-const ansStr=p=>qList(Math.min(NQ,p.read.length/4)).map(q=>p.read.slice(q*4,q*4+4).map(c=>c>=0?L[c]:c===-2?'*':'-').join('')).join(' ');
+const str1=p=>p.r1.slice(0,N(0)).map(c=>c>=0?ABCD[c]:c===-2?'*':'-').join('');
+const str2=p=>list(Math.min(N(1),p.r2.length/4)).map(q=>p.r2.slice(q*4,q*4+4).map(c=>c>=0?L[c]:c===-2?'*':'-').join('')).join(' ');
+const str3=p=>p.r3.slice(0,N(2)).map(c=>c||'trống').join(' | ');
 const commit=()=>{grade(cur);saveAll();renderCur()};
 function setMade(p,v){v=String(v).trim();if(!/^\d{1,4}$/.test(v))return false;p.made=v.padStart(3,'0');p.autoCode=false;p.madeFlag=false;return true}
 
@@ -1341,72 +1636,77 @@ function setMade(p,v){v=String(v).trim();if(!/^\d{1,4}$/.test(v))return false;p.
 function renderCur(){
   const p=cur,k=keys[p.made],codes=Object.keys(keys).sort();let h='';
   if(!k){
-    const unread=p.madeFlag,re=new RegExp('^'+p.made.replace(/\?/g,'.')+'$');
+    const unread=p.madeFlag,re=new RegExp('^'+p.made.replace(/[^\d?]/g,'').replace(/\?/g,'.')+'$');
     const sug=unread&&/\d/.test(p.made)?codes.filter(c=>re.test(c)):[];
     h+='<div class="pick"><h3>'+(unread?(p.sbdVisible?'Không đọc được mã đề':'Ảnh không có phần mã đề'):'Mã đề '+esc(p.made)+' chưa có đáp án')+'</h3>';
     h+='<p>'+(unread&&p.sbdVisible?'Máy đọc được: <b>'+esc(p.made)+'</b>. ':'')+(codes.length?'Chọn mã đề đúng hoặc gõ tay:':'Nhập đáp án ở thẻ Đáp án, điểm sẽ tự hiện.')+'</p>';
     if(codes.length)h+='<div class="chips">'+codes.map(c=>'<button class="chip'+(sug.includes(c)?' sug':'')+'" data-code="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><label class="chk"><input type="checkbox" id="stickyChk"> Dùng mã này cho các bài sau không đọc được mã đề</label>';
     h+='</div>';
   }
-  h+='<div class="res"><div><div class="score"><b>'+fmt(p.score)+'</b><span>/ '+fmt(maxScore())+' điểm Đúng/Sai</span></div>';
+  h+='<div class="res"><div><div class="score"><b>'+fmt(p.score)+'</b><span>/ '+fmt(maxScore())+' điểm trắc nghiệm</span></div>';
+  h+='<div class="sum">'+PART.map((t,i)=>N(i)?'<div>'+t+'<b>'+fmt(p.s[i])+'</b>/ '+fmt(maxOf(i))+' đ</div>':'').join('')+'</div>';
   h+='<div class="meta"><div><label for="eSbd">Số báo danh</label><input id="eSbd" value="'+esc(p.sbd)+'" inputmode="numeric"></div><div><label for="eMade">Mã đề</label><input id="eMade" value="'+esc(p.made)+'" inputmode="numeric"></div></div>';
   if(p.note)h+='<div class="msg warn" style="font-size:14px">Cần xem lại: '+esc(p.note)+'</div>';
-  h+='<p class="note" style="margin-bottom:8px">Nếu máy đọc sai, chạm vào ô học sinh đã tô. Chạm lại lần nữa để bỏ trống.</p><div class="qs">';
-  for(let q=0;q<NQ;q++){
-    h+='<div class="card"><div class="ch"><b>Câu '+(q+1)+'</b><span>'+(p.n[q]==null?'chưa chấm':p.n[q]+'/4 ý · <b>'+fmt(p.qs[q])+' đ</b>')+'</span></div>';
-    if(p.read.length>=q*4+4)for(let y=0;y<4;y++){
-      const i=q*4+y,c=p.read[i],a=k?k[i]:-1;
-      h+='<div class="yr'+(p.flags[i]?' flag':'')+'"><span>'+Y[y]+')</span>'+[0,1].map(o=>{
-        const on=c===o||c===-2,cls=on?(a<0?'sel':c===a?'ok':'bad'):a===o?'key':'';
-        return '<button class="tf '+cls+'" data-i="'+i+'" data-o="'+o+'" aria-pressed="'+on+'">'+NAME[o]+'</button>'}).join('')+'</div>';
+  h+='<p class="note" style="margin-bottom:0">Nếu máy đọc sai, chạm vào ô học sinh đã tô. Chạm lại lần nữa để bỏ trống.</p>';
+  const cls=(on,a,o)=>on?(a==null||a<0?'sel':o===a?'ok':'bad'):a===o?'key':'';
+  const cnt=a=>a.includes(null)?'chưa chấm':'đúng '+a.filter(Boolean).length+'/'+a.length+' câu';
+  if(N(0))h+='<div class="part">Phần I<span>'+cnt(p.ok1)+'</span></div><div class="q1">'+p.r1.slice(0,N(0)).map((c,i)=>'<div class="'+(p.f1[i]?'flag':'')+'"><span>'+(i+1)+'</span>'+[0,1,2,3].map(o=>{const on=c===o||c===-2;return '<button class="tf '+cls(on,k&&k.a[i],o)+'" data-p="1" data-i="'+i+'" data-o="'+o+'" aria-pressed="'+on+'" aria-label="Phần I câu '+(i+1)+' '+ABCD[o]+'">'+ABCD[o]+'</button>'}).join('')+'</div>').join('')+'</div>';
+  if(N(1)){
+    h+='<div class="part">Phần II<span>'+(p.n2.includes(null)?'chưa chấm':'đúng '+p.n2.reduce((a,b)=>a+b,0)+'/'+N(1)*4+' ý')+'</span></div><div class="qs">';
+    for(let q=0;q<N(1);q++){
+      h+='<div class="card"><div class="ch"><b>Câu '+(q+1)+'</b><span>'+(p.n2[q]==null?'chưa chấm':p.n2[q]+'/4 ý · <b>'+fmt(p.n2[q]?cfg.scale[p.n2[q]-1]:0)+' đ</b>')+'</span></div>';
+      if(p.r2.length>=q*4+4)for(let y=0;y<4;y++){
+        const i=q*4+y,c=p.r2[i];
+        h+='<div class="yr'+(p.f2[i]?' flag':'')+'"><span>'+Y[y]+')</span>'+[0,1].map(o=>{const on=c===o||c===-2;return '<button class="tf '+cls(on,k&&k.b[i],o)+'" data-p="2" data-i="'+i+'" data-o="'+o+'" aria-pressed="'+on+'">'+NAME[o]+'</button>'}).join('')+'</div>';
+      }
+      h+='</div>';
     }
     h+='</div>';
   }
-  h+='</div><div class="bar"><button class="btn red" id="bNext">Chụp bài tiếp theo</button></div></div>';
-  h+=img&&img.id===p.id?'<div class="photo"><canvas id="pz"></canvas><div class="legend"><span><i style="background:var(--ok)"></i>đúng</span><span><i style="background:var(--red)"></i>sai</span><span><i style="background:#1f6feb"></i>đáp án đúng</span><span><i style="background:var(--warn)"></i>xem lại</span></div><canvas id="pv"></canvas></div>':'<div class="empty">Ảnh phiếu chỉ xem được ngay sau khi chụp.</div>';
+  if(N(2))h+='<div class="part">Phần III<span>'+cnt(p.ok3)+'</span></div><div class="n3">'+p.r3.slice(0,N(2)).map((t,i)=>'<div class="card '+(p.ok3[i]==null?'':p.ok3[i]?'ok':'bad')+(p.f3[i]?' flag':'')+'"><label for="e3'+i+'">Câu '+(i+1)+'</label><input id="e3'+i+'" data-3="'+i+'" value="'+esc(t)+'" autocomplete="off" placeholder="trống"><small>'+(p.ok3[i]==null?'chưa chấm':p.ok3[i]?'đúng':'sai, đáp án '+esc(k.c[i].replace(/;/g,' hoặc ')))+'</small></div>').join('')+'</div>';
+  h+='<div class="bar"><button class="btn red" id="bNext">Chụp bài tiếp theo</button></div></div>';
+  h+=img&&img.id===p.id?'<div class="photo"><div class="legend"><span><i style="background:var(--ok)"></i>đúng</span><span><i style="background:var(--red)"></i>sai</span><span><i style="background:#1f6feb"></i>đáp án đúng</span><span><i style="background:var(--warn)"></i>xem lại</span></div><p class="note">Chạm vào ảnh để phóng to hoặc thu nhỏ.</p><div class="zoom"><canvas id="pv"></canvas></div></div>':'<div class="empty">Ảnh phiếu chỉ xem được ngay sau khi chụp.</div>';
   $('#out').innerHTML=h+'</div>';
-  if($('#pv'))drawPreview();
+  if($('#pv')){drawPreview();$('#pv').onclick=()=>$('.zoom').classList.toggle('big')}
   document.querySelectorAll('.chip[data-code]').forEach(b=>b.onclick=()=>{if($('#stickyChk').checked){stickyCode=b.dataset.code;renderSticky()}setMade(p,b.dataset.code);commit()});
   $('#eSbd').onchange=e=>{p.sbd=e.target.value.trim();p.sbdFlag=!p.sbd;commit()};
   $('#eMade').onchange=e=>{setMade(p,e.target.value);commit()};
-  document.querySelectorAll('.tf').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=+b.dataset.o;p.read[i]=p.read[i]===o?-1:o;p.flags[i]='';commit()});
+  document.querySelectorAll('.tf').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=+b.dataset.o,r=p['r'+b.dataset.p];r[i]=r[i]===o?-1:o;p['f'+b.dataset.p][i]='';commit()});
+  document.querySelectorAll('[data-3]').forEach(e=>e.onchange=()=>{const i=+e.dataset['3'],v=cleanNum(e.value);p.r3[i]=v;p.f3[i]=v&&!isNum(v)?'không thành số':'';commit()});
   $('#bNext').onclick=()=>$('#fCam').click();
 }
 function drawPreview(){
   const p=cur,cv=$('#pv'),src=img.cv,r=img.r,k=keys[p.made];
   cv.width=src.width;cv.height=src.height;
   const x=cv.getContext('2d');x.drawImage(src,0,0);
-  const lw=Math.max(1.5,r.answers[0].cells[0].r/4);x.lineWidth=lw;
-  const ring=(c,col,dash)=>{x.setLineDash(dash?[lw*2,lw*1.5]:[]);x.strokeStyle=col;x.beginPath();x.arc(c.p[0],c.p[1],c.r*1.5,0,7);x.stroke()};
-  r.answers.forEach((a,i)=>{
-    if(i>=NQ*4)return;
-    const c=p.read[i],key=k?k[i]:-1;
-    if(p.flags[i])a.cells.forEach(e=>{if(e.s>0.08&&e.o!==c)ring(e,'#e08a00',true)});
-    if(c>=0)ring(a.cells[c],key<0?'#555':c===key?'#11a35a':'#e0242e');
-    if(key>=0&&c!==key)ring(a.cells[key],'#1f6feb',true);
-  });
-  [...r.sbd,...r.made].forEach(d=>{if(d.choice>=0)ring(d.cells[d.choice],'#1f6feb')});
-  // phóng to riêng Phần II
-  const all=r.answers.flatMap(a=>a.cells),xs=all.map(c=>c.p[0]),ys=all.map(c=>c.p[1]),pad=all[0].r*5.5;
-  const x0=Math.max(0,Math.min(...xs)-pad),y0=Math.max(0,Math.min(...ys)-pad*1.3),x1=Math.min(cv.width,Math.max(...xs)+pad),y1=Math.min(cv.height,Math.max(...ys)+pad*.7);
-  const z=$('#pz'),s=Math.max(1,900/(x1-x0));z.width=Math.round((x1-x0)*s);z.height=Math.round((y1-y0)*s);
-  const zx=z.getContext('2d');zx.imageSmoothingQuality='high';zx.drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,z.width,z.height);
+  const any=(r.p1[0]||r.p2[0]).cells[0],lw=Math.max(1.5,any.r/4);x.lineWidth=lw;
+  const ring=(c,col,dash)=>{if(!c)return;x.setLineDash(dash?[lw*2,lw*1.5]:[]);x.strokeStyle=col;x.beginPath();x.arc(c.p[0],c.p[1],c.r*1.45,0,7);x.stroke()};
+  const at=(a,o)=>a.cells.find(e=>e.o===o),faint=(a,c)=>a.cells.forEach(e=>{if(e.s>0.08&&e.o!==c)ring(e,'#e08a00',true)});
+  [[r.p1,p.r1,p.f1,k&&k.a,N(0)],[r.p2,p.r2,p.f2,k&&k.b,N(1)*4]].forEach(([as,rd,fl,ky,n])=>as.slice(0,n).forEach((a,i)=>{
+    const c=rd[i],v=ky?ky[i]:-1;
+    if(fl[i])faint(a,c);
+    if(c>=0)ring(at(a,c),v<0?'#555':c===v?'#11a35a':'#e0242e');
+    if(v>=0&&c!==v)ring(at(a,v),'#1f6feb',true);
+  }));
+  r.p3.slice(0,N(2)).forEach((a,i)=>a.cols.forEach(d=>{if(d.choice===-2||p.f3[i])faint(d,d.choice);if(d.choice!==-1&&d.choice!==-2)ring(at(d,d.choice),p.ok3[i]==null?'#555':p.ok3[i]?'#11a35a':'#e0242e')}));
+  [...r.sbd,...r.made].forEach(d=>{if(d.choice>=0)ring(at(d,d.choice),'#1f6feb')});
 }
 
 // ---------- bảng điểm ----------
-const head=()=>['STT','SBD','Mã đề',...qList().flatMap(q=>['Câu '+(q+1)+': số ý đúng','Câu '+(q+1)+': điểm']),'Tổng điểm Đúng/Sai','Bài làm','Ghi chú','Thời gian'];
+const head=()=>['STT','SBD','Mã đề','Phần I: số câu đúng','Phần I: điểm','Phần II: điểm','Phần III: số câu đúng','Phần III: điểm','Tổng điểm trắc nghiệm','Bài làm Phần I','Bài làm Phần II','Bài làm Phần III','Ghi chú','Thời gian'];
 // Excel kiểu Mỹ hiểu "1,25" là 125, kiểu Việt không hiểu "1.25": ghi số lẻ dạng =125/100 thì máy nào cũng đúng
 const dec=x=>x==null?'':Number.isInteger(x)?x:'='+Math.round(x*100)+'/100';
-const rowVals=(p,i)=>[i+1,p.sbd,p.made,...qList().flatMap(q=>[dec(p.n[q]),dec(p.qs[q])]),dec(p.score),ansStr(p),p.note,p.time];
+const right=a=>a.includes(null)?null:a.filter(Boolean).length;
+const rowVals=(p,i)=>[i+1,p.sbd,p.made,dec(right(p.ok1)),dec(p.s[0]),dec(p.s[1]),dec(right(p.ok3)),dec(p.s[2]),dec(p.score),str1(p),str2(p),str3(p),p.note,p.time];
 // SBD, mã đề giữ số 0 ở đầu; bài làm có thể bắt đầu bằng "-" nên cũng ép thành chữ
-const asText=(v,j)=>(j===1||j===2||j===4+NQ*2)&&v!==''?'="'+String(v).replace(/"/g,'')+'"':null;
+const asText=(v,j)=>[1,2,9,10,11].includes(j)&&v!==''?'="'+String(v).replace(/"/g,'')+'"':null;
 function renderResults(){
   $('#nRes').textContent=results.length?'('+results.length+')':'';
   if(!results.length){$('#resTable').innerHTML='<tbody><tr><td>Chưa có bài nào.</td></tr></tbody>';return}
-  const codes=Object.keys(keys).sort();
-  const qc=(p,q)=>p.n[q]==null?'–':p.n[q]+'/4 → '+fmt(p.qs[q]);
-  $('#resTable').innerHTML='<thead><tr><th>STT</th><th>SBD</th><th>Mã đề</th>'+(NQ>3?'<th>Số ý đúng từng câu</th>':qList().map(q=>'<th>Câu '+(q+1)+'</th>').join(''))+'<th>Điểm</th><th>Bài làm</th><th>Ghi chú</th><th></th></tr></thead><tbody>'+
-    results.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(p.sbd||'?')+'</td><td>'+(!keys[p.made]?'<select data-made="'+esc(p.id)+'" aria-label="Chọn mã đề"><option value="">'+esc(p.made)+' – chọn mã</option>'+codes.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select>':esc(p.made))+'</td>'+(NQ>3?'<td>'+qList().map(q=>p.n[q]==null?'–':p.n[q]).join(' · ')+'</td>':qList().map(q=>'<td>'+qc(p,q)+'</td>').join(''))+'<td><b>'+fmt(p.score)+'</b></td><td class="key">'+ansStr(p)+'</td><td style="font-size:13px">'+esc(p.note)+'</td><td><button class="lnk" data-open="'+esc(p.id)+'">Sửa</button><button class="x" data-del="'+esc(p.id)+'" aria-label="Xóa">×</button></td></tr>').join('')+'</tbody>';
+  const codes=Object.keys(keys).sort(),on=[0,1,2].filter(i=>N(i));
+  const pc=(p,i)=>i===1?fmt(p.s[1])+' <small>('+p.n2.map(n=>n==null?'–':n+'/4').join(', ')+')</small>':fmt(p.s[i])+' <small>('+(right(i?p.ok3:p.ok1)??'–')+'/'+N(i)+')</small>';
+  $('#resTable').innerHTML='<thead><tr><th>STT</th><th>SBD</th><th>Mã đề</th>'+on.map(i=>'<th>'+PART[i]+'</th>').join('')+'<th>Tổng</th><th>Ghi chú</th><th></th></tr></thead><tbody>'+
+    results.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(p.sbd||'?')+'</td><td>'+(!keys[p.made]?'<select data-made="'+esc(p.id)+'" aria-label="Chọn mã đề"><option value="">'+esc(p.made)+' – chọn mã</option>'+codes.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select>':esc(p.made))+'</td>'+on.map(j=>'<td>'+pc(p,j)+'</td>').join('')+'<td><b>'+fmt(p.score)+'</b></td><td style="font-size:13px">'+esc(p.note)+'</td><td><button class="lnk" data-open="'+esc(p.id)+'">Sửa</button><button class="x" data-del="'+esc(p.id)+'" aria-label="Xóa">×</button></td></tr>').join('')+'</tbody>';
   document.querySelectorAll('select[data-made]').forEach(s=>s.onchange=()=>{const p=results.find(x=>x.id===s.dataset.made);if(p&&setMade(p,s.value)){grade(p);saveAll();renderResults()}});
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{cur=results.find(x=>x.id===b.dataset.open);$('#msg').innerHTML='';$('nav [data-tab=cham]').click();scrollTo(0,0)});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>ask('Xóa bài này khỏi bảng điểm?',()=>{results=results.filter(r=>r.id!==b.dataset.del);if(cur&&cur.id===b.dataset.del)clearCur();saveAll();renderResults()}));
@@ -1422,15 +1722,15 @@ $('#bCsv').onclick=()=>{
   const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const csv='\ufeff'+[head().map(cell).join(',')].concat(results.map((p,i)=>rowVals(p,i).map((v,j)=>cell(asText(v,j)||v)).join(','))).join('\r\n');
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.href=u;a.download='bang-diem-dung-sai.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  a.href=u;a.download='bang-diem.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('#bangMsg').innerHTML='<div class="msg">Nếu file không tải về, hãy dùng nút "Sao chép cho Excel".</div>';
 };
 $('#bClear').onclick=()=>{if(results.length)ask('Xóa toàn bộ '+results.length+' bài trong bảng điểm? Không hoàn tác được.',()=>{results=[];clearCur();saveAll();renderResults()})};
 // ---------- làm sạch cho lần chấm sau ----------
-$('#bWipe').onclick=()=>ask('Xóa sạch để chấm lần mới? Sẽ xóa '+results.length+' bài trong bảng điểm, '+Object.keys(keys).length+' mã đề đáp án và ảnh đang xem. Thang điểm được giữ lại. Không hoàn tác được, hãy sao chép bảng điểm ra Excel trước nếu còn cần.',()=>{
-  results=[];keys={};pend=null;stickyCode=null;cfg.keysText='';
-  clearCur();saveAll();store.set('ds.cfg',cfg);loadKeys(false);renderPending();renderSticky();renderResults();
-  ['#keyMsg','#textMsg','#addMsg','#bangMsg','#scaleMsg'].forEach(s=>$(s).innerHTML='');$('#newCode').value='';
+$('#bWipe').onclick=()=>ask('Xóa sạch để chấm lần mới? Sẽ xóa '+results.length+' bài trong bảng điểm, '+Object.keys(keys).length+' mã đề đáp án và ảnh đang xem. Số câu và thang điểm được giữ lại. Không hoàn tác được, hãy sao chép bảng điểm ra Excel trước nếu còn cần.',()=>{
+  results=[];keys={};pend=null;stickyCode=null;
+  clearCur();saveAll();saveCfg();renderKeyCards();renderPending();renderSticky();renderResults();
+  ['#msg','#addMsg','#bangMsg','#scaleMsg'].forEach(s=>$(s).innerHTML='');$('#newCode').value='';
   $('nav [data-tab=dapan]').click();scrollTo(0,0);
   $('#keyMsg').innerHTML='<div class="msg">Đã xóa sạch. Nhập đáp án cho lần chấm mới.</div>';
 });
@@ -1454,9 +1754,9 @@ $('#fKey').onchange=async e=>{
       grid=KeyParse.docxGrid(await (await Z.loadAsync(await f.arrayBuffer())).file('word/document.xml').async('string'));
     }else if(/\.txt$/.test(name))grid=KeyParse.textGrid(await f.text());
     else throw new Error('Chỉ hỗ trợ Word (.docx), Excel, CSV hoặc .txt. File .doc: mở bằng Word rồi lưu thành .docx. File PDF: chụp ảnh trang đáp án.');
-    const res=KeyParse.extract(grid),codes=Object.keys(res.keys).sort();
-    if(!codes.length)throw new Error('Không tìm thấy mã đề và đáp án Đ/S trong file. Hãy điền tay vào bảng bên dưới.');
-    setPending(codes.map(c=>({code:c,vals:res.keys[c]})),res.nums,f.name);
+    const res=KeyParse.parse3(grid);
+    if(!res.list.length)throw new Error('Không tìm thấy mã đề và đáp án trong file. Hãy điền tay vào bảng bên dưới.');
+    setPending(res,f.name);
   }catch(err){$('#keyMsg').innerHTML='<div class="msg err">'+esc(err.message||err)+'</div>'}
 };
 
@@ -1476,42 +1776,50 @@ async function keysFromImage(f,say){
   if(Math.abs(ang)>0.004)cv=drawTurned(base,w,h,ang);
   const g=grayOf(cv),grids=[];
   for(const o of [[195],[180],[210],[165],[195,1],[180,1],[215,1]]){grids.push(KeyOCR.readTable(g,w,h,o[0],!!o[1]));await new Promise(r=>setTimeout(r,0))}
-  let res=KeyParse.vote(grids),note='';
-  if(!res||res.list.some(b=>!b.code)){
-    say('Đang đọc mã đề (lần đầu cần tải bộ đọc chữ, có thể mất vài chục giây)…');
-    try{
-      const W=await getWorker();
-      const read=async(c,mode,only)=>{await W.setParameters({tessedit_pageseg_mode:mode,tessedit_char_whitelist:only||''});return (await W.recognize(c)).data};
-      if(!res){const e=KeyParse.extract(KeyParse.textGrid((await read(cv,'3')).text),true),c=Object.keys(e.keys);if(c.length)res={list:c.map(x=>({code:x,vals:e.keys[x]})),nums:e.nums}}
-      else{
-        for(const b of res.list.filter(b=>b.wide)){ // mã đề nằm đầu dòng: cắt riêng ô đó ra đọc
-          const [x0,y0,x1,y1]=b.box,p=(y1-y0)*.35,s=60/(y1-y0),c=document.createElement('canvas');c.width=(x1-x0+2*p)*s+40;c.height=(y1-y0+2*p)*s+40;
-          const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,x0-p,y0-p,x1-x0+2*p,y1-y0+2*p,20,20,c.width-40,c.height-40);
-          const m=(await read(c,'7','0123456789')).text.match(/\d{3,4}/);if(m)b.code=m[0];
-        }
-        const z=1800/3200,sm=drawTurned(cv,Math.round(w*z),Math.round(h*z),0); // chữ cỡ này bộ đọc nhận đúng nhất
-        for(const mode of ['3','6','11'])if(res.list.some(b=>!b.code&&!b.wide))KeyParse.headings(res.list,(await read(sm,mode)).lines.map(l=>({text:l.text,y:(l.bbox.y0+l.bbox.y1)/2/z})));
-      }    }catch(e){note='Không tải được bộ đọc chữ (cần mạng), hãy tự điền mã đề.'}
+  const v=KeyParse.vote(grids),l2=v&&!v.list.some(b=>b.wide)?v.list:[],r1=KeyParse.letterRows(grids,l2),r3=KeyParse.numberRows(grids,l2,g,w);
+  say('Đang đọc mã đề và Phần III (lần đầu cần tải bộ đọc chữ, có thể mất vài chục giây)…');
+  let W;try{W=await getWorker()}catch(e){if(!r1.length&&!l2.length)throw e;return {res:KeyParse.assemble([],r1,l2,[],v&&v.nums),note:'Không tải được bộ đọc chữ (cần mạng). Hãy tự điền mã đề và Phần III.'}}
+  const read=async(c,mode,only)=>{await W.setParameters({tessedit_pageseg_mode:mode,tessedit_char_whitelist:only||''});return (await W.recognize(c)).data};
+  if(!r1.length&&!l2.length){const e=KeyParse.parse3(KeyParse.textGrid((await read(cv,'3')).text));return {res:e.list.length?e:null}}
+  const crop=([x0,y0,x1,y1])=>{const p=(y1-y0)*.35,s=60/(y1-y0),c=document.createElement('canvas');c.width=(x1-x0+2*p)*s+40;c.height=(y1-y0+2*p)*s+40;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,x0-p,y0-p,x1-x0+2*p,y1-y0+2*p,20,20,c.width-40,c.height-40);return c};
+  for(const r of r3){
+    // hai bộ đọc phải khớp chữ số; dấu phẩy, dấu âm lấy từ bộ đọc chữ. Không chắc thì để trống cho người dùng điền
+    const t=cleanNum((await read(crop(r.val),'7','0123456789,.-')).text.trim());
+    r.text=KeyParse.settle(r,t);
   }
-  return {res,note};
+  const z=1800/3200,sm=drawTurned(cv,Math.round(w*z),Math.round(h*z),0),blocks=Math.max(l2.length,1);let heads=[]; // chữ cỡ này bộ đọc nhận đúng nhất
+  for(const mode of ['3','6','11']){
+    if(heads.length>=blocks)break;
+    KeyParse.headings((await read(sm,mode)).lines.map(l=>({text:l.text,y:(l.bbox.y0+l.bbox.y1)/2/z}))).forEach(x=>{if(!heads.some(e=>Math.abs(e.y-x.y)<40))heads.push(x)});
+  }
+  const res=KeyParse.assemble(heads,r1,l2,r3,v&&v.nums);
+  return {res:res.list.length?res:null};
 }
 $('#bKeyCam').onclick=()=>$('#fKeyCam').click();
 $('#bKeyPick').onclick=()=>$('#fKeyPick').click();
 $('#fKeyCam').onchange=$('#fKeyPick').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
-  $('#tab-dapan').classList.add('busy');const list=[],bad=[],notes=new Set();let nums=null;
+  $('#tab-dapan').classList.add('busy');const bad=[],notes=new Set();let all=null;
   for(const [n,f] of files.entries()){
     const say=t=>$('#keyMsg').innerHTML='<div class="msg">Ảnh '+(n+1)+'/'+files.length+': '+t+'</div>';
     say('Đang đọc bảng đáp án…');await new Promise(r=>setTimeout(r,30));
-    try{const {res,note}=await keysFromImage(f,say);if(note)notes.add(note);if(!res)bad.push(f.name);else{nums=nums||res.nums;list.push(...res.list)}}
+    try{const {res,note}=await keysFromImage(f,say);if(note)notes.add(note);
+      if(!res)bad.push(f.name);
+      else if(!all)all=res;
+      else{ // nối trang; một mã đề có thể bị ngắt giữa hai trang
+        res.list.forEach(b=>{const o=b.code?all.list.find(x=>x.code===b.code):!all.list[all.list.length-1].c.some(Boolean)&&!b.a.length?all.list[all.list.length-1]:null;
+          if(o)['a','b','c'].forEach(k=>{if(b[k].some(Boolean)&&!o[k].some(Boolean))o[k]=b[k]});else all.list.push(b)});
+        ['n1','n2','n3'].forEach(k=>all[k]=Math.max(all[k],res[k]));all.first=all.first.map((x,i)=>Math.max(x,res.first[i]));
+      }}
     catch(err){bad.push(f.name+' ('+err.message+')')}
   }
   $('#tab-dapan').classList.remove('busy');
-  if(list.length)setPending(list,nums,files.length+' ảnh');else $('#keyMsg').innerHTML='';
+  if(all)setPending(all,files.length+' ảnh');else $('#keyMsg').innerHTML='';
   notes.forEach(x=>$('#keyMsg').innerHTML+='<div class="msg warn">'+esc(x)+'</div>');
-  if(bad.length)$('#keyMsg').innerHTML+='<div class="msg err">Không thấy bảng Đ/S trong: '+bad.map(esc).join(', ')+'. Chụp thẳng, gần, đủ sáng, thấy cả dòng "Mã đề", hoặc điền tay vào bảng.</div>';
+  if(bad.length)$('#keyMsg').innerHTML+='<div class="msg err">Không thấy bảng đáp án trong: '+bad.map(esc).join(', ')+'. Chụp thẳng, gần, đủ sáng, thấy cả dòng "Mã đề", hoặc điền tay vào bảng.</div>';
 };
-loadKeys(false);results.forEach(grade);renderResults();
+fillCfg();renderKeyCards();results.forEach(grade);renderResults();
 if(!Object.keys(keys).length)$('#msg').innerHTML='<div class="msg warn">Chưa có đáp án. Vào thẻ <b>Đáp án</b> để nhập trước khi chấm (vẫn chụp thử được).</div>';
 }
 </script>
